@@ -1,6 +1,7 @@
 import os
 import uuid
 import datetime
+import pdfplumber
 from pathlib import Path
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -256,3 +257,26 @@ def export_match_endpoint(req: ExportMatchRequest):
         filename=req.output_filename or "match.xlsx",
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
+
+
+class QueryRequest(BaseModel):
+    pdf_files: list[str]
+    question: str
+
+
+@app.post("/api/query")
+def query_endpoint(req: QueryRequest):
+    pdf_texts = []
+    for filename in req.pdf_files:
+        path = UPLOAD_DIR / filename
+        if not path.exists():
+            raise HTTPException(status_code=404, detail=f"File not found: {filename}")
+        pages = []
+        with pdfplumber.open(path) as pdf:
+            for page in pdf.pages:
+                pages.append(page.extract_text() or "")
+        pdf_texts.append({"filename": filename, "pages": pages})
+    result = svc_query_documents(pdf_texts, req.question)
+    if result.get("error") == "AI_UNAVAILABLE":
+        raise HTTPException(status_code=503, detail=result)
+    return result

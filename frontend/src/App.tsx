@@ -4,6 +4,7 @@ import TextSnip from "./components/TextSnip";
 import TableSnip from "./components/TableSnip";
 import FormExtraction from "./components/FormExtraction";
 import MatchPanel from "./components/MatchPanel";
+import DocuMine from "./components/DocuMine";
 
 type Tab = "text" | "table" | "form" | "match" | "mine";
 
@@ -45,7 +46,7 @@ export default function App() {
           {activeTab === "table" && <TableSnip selectedFiles={selectedFiles} />}
           {activeTab === "form" && <FormExtraction selectedFiles={selectedFiles} />}
           {activeTab === "match" && <MatchPanel selectedFiles={selectedFiles} />}
-          {activeTab === "mine" && <p className="text-gray-400 text-sm">DocuMine — coming soon</p>}
+          {activeTab === "mine" && <DocuMine selectedFiles={selectedFiles} />}
         </div>
       </div>
     </div>
