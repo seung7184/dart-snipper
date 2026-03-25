@@ -1,0 +1,49 @@
+import { useState } from "react";
+import Sidebar from "./components/Sidebar";
+
+type Tab = "text" | "table" | "form" | "match" | "mine";
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: "text", label: "Text Snip" },
+  { id: "table", label: "Table Snip" },
+  { id: "form", label: "Form Extraction" },
+  { id: "match", label: "Document Match" },
+  { id: "mine", label: "DocuMine" },
+];
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState<Tab>("text");
+  const [selectedFiles, setSelectedFiles] = useState<string[]>([]);
+
+  return (
+    <div className="flex h-screen overflow-hidden">
+      <Sidebar selectedFiles={selectedFiles} onSelectionChange={setSelectedFiles} />
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Tab bar */}
+        <div className="border-b border-gray-200 px-4 flex gap-0 bg-white">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => setActiveTab(t.id)}
+              className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+                activeTab === t.id
+                  ? "border-blue-500 text-blue-600"
+                  : "border-transparent text-gray-500 hover:text-gray-700"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        {/* Tab content */}
+        <div className="flex-1 overflow-auto bg-white p-6">
+          {activeTab === "text" && <p className="text-gray-400 text-sm">Text Snip — coming soon</p>}
+          {activeTab === "table" && <p className="text-gray-400 text-sm">Table Snip — coming soon</p>}
+          {activeTab === "form" && <p className="text-gray-400 text-sm">Form Extraction — coming soon</p>}
+          {activeTab === "match" && <p className="text-gray-400 text-sm">Document Match — coming soon</p>}
+          {activeTab === "mine" && <p className="text-gray-400 text-sm">DocuMine — coming soon</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
