@@ -85,6 +85,14 @@ def delete_file(filename: str):
     return {"deleted": filename}
 
 
+@app.get("/api/files/{filename}/raw")
+def serve_file_raw(filename: str):
+    path = UPLOAD_DIR / filename
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    return FileResponse(str(path))
+
+
 class RegionRequest(BaseModel):
     filename: str
     page_number: int
