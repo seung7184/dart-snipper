@@ -1,4 +1,5 @@
 import os
+import uuid
 import datetime
 from pathlib import Path
 from fastapi import FastAPI, File, UploadFile, HTTPException
@@ -8,6 +9,13 @@ from pydantic import BaseModel
 from services.pdf_service import (
     extract_region as svc_extract_region,
     extract_page_text as svc_extract_page_text,
+    extract_all_tables,
+)
+from services.excel_service import (
+    export_tables_to_xlsx,
+    export_fields_to_xlsx,
+    export_match_results_to_xlsx,
+    read_excel_columns,
 )
 
 UPLOAD_DIR = Path(__file__).parent / "uploads"
@@ -129,3 +137,37 @@ def extract_page_text_endpoint(req: PageTextRequest):
         raise HTTPException(status_code=404, detail="File not found")
     text = svc_extract_page_text(path, req.page_number)
     return {"text": text, "page_number": req.page_number}
+
+
+class TablesRequest(BaseModel):
+    filename: str
+
+
+class ExportTablesRequest(BaseModel):
+    filename: str
+    selected_table_indices: list[int]
+
+
+@app.post("/api/extract/tables")
+def extract_tables_endpoint(req: TablesRequest):
+    path = UPLOAD_DIR / req.filename
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    tables = extract_all_tables(path)
+    return {"tables": tables, "total_count": len(tables)}
+
+
+@app.post("/api/export/tables")
+def export_tables_endpoint(req: ExportTablesRequest):
+    path = UPLOAD_DIR / req.filename
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    all_tables = extract_all_tables(path)
+    selected = [t for i, t in enumerate(all_tables) if i in req.selected_table_indices]
+    out_path = OUTPUT_DIR / f"tables_{uuid.uuid4().hex}.xlsx"
+    export_tables_to_xlsx(selected, out_path)
+    return FileResponse(
+        str(out_path),
+        filename="tables.xlsx",
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
