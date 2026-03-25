@@ -39,6 +39,10 @@ async def upload_file(file: UploadFile = File(...)):
     if len(content) > MAX_SIZE_BYTES:
         raise HTTPException(status_code=413, detail="File too large (max 20MB)")
     dest = UPLOAD_DIR / file.filename
+    try:
+        dest.resolve().relative_to(UPLOAD_DIR.resolve())
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid filename")
     dest.write_bytes(content)
     file_type = "pdf" if suffix == ".pdf" else "excel"
     return {
@@ -66,6 +70,11 @@ def list_files():
 @app.delete("/api/files/{filename}")
 def delete_file(filename: str):
     target = UPLOAD_DIR / filename
+    # Guard against path traversal
+    try:
+        target.resolve().relative_to(UPLOAD_DIR.resolve())
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid filename")
     if not target.exists():
         raise HTTPException(status_code=404, detail="File not found")
     target.unlink()
