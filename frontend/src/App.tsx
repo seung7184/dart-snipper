@@ -2,6 +2,7 @@ import { useState } from "react";
 import Sidebar from "./components/Sidebar";
 import TextSnip from "./components/TextSnip";
 import TableSnip from "./components/TableSnip";
+import FormExtraction from "./components/FormExtraction";
 
 type Tab = "text" | "table" | "form" | "match" | "mine";
 
@@ -41,7 +42,7 @@ export default function App() {
         <div className="flex-1 overflow-auto bg-white p-6">
           {activeTab === "text" && <TextSnip selectedFiles={selectedFiles} />}
           {activeTab === "table" && <TableSnip selectedFiles={selectedFiles} />}
-          {activeTab === "form" && <p className="text-gray-400 text-sm">Form Extraction — coming soon</p>}
+          {activeTab === "form" && <FormExtraction selectedFiles={selectedFiles} />}
           {activeTab === "match" && <p className="text-gray-400 text-sm">Document Match — coming soon</p>}
           {activeTab === "mine" && <p className="text-gray-400 text-sm">DocuMine — coming soon</p>}
         </div>

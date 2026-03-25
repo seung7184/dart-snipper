@@ -17,6 +17,7 @@ from services.excel_service import (
     export_match_results_to_xlsx,
     read_excel_columns,
 )
+from services.ai_service import extract_fields as svc_extract_fields, query_documents as svc_query_documents
 
 UPLOAD_DIR = Path(__file__).parent / "uploads"
 OUTPUT_DIR = Path(__file__).parent / "outputs"
@@ -169,5 +170,37 @@ def export_tables_endpoint(req: ExportTablesRequest):
     return FileResponse(
         str(out_path),
         filename="tables.xlsx",
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+
+
+class ExtractFieldsRequest(BaseModel):
+    filename: str
+    document_type: str = "auto"
+
+
+class ExportFieldsRequest(BaseModel):
+    fields: dict
+    output_filename: str
+
+
+@app.post("/api/extract/fields")
+def extract_fields_endpoint(req: ExtractFieldsRequest):
+    path = UPLOAD_DIR / req.filename
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    result = svc_extract_fields(path, req.document_type)
+    if result.get("error") == "AI_UNAVAILABLE":
+        raise HTTPException(status_code=503, detail=result)
+    return result
+
+
+@app.post("/api/export/fields")
+def export_fields_endpoint(req: ExportFieldsRequest):
+    out_path = OUTPUT_DIR / f"fields_{uuid.uuid4().hex}.xlsx"
+    export_fields_to_xlsx(req.fields, out_path)
+    return FileResponse(
+        str(out_path),
+        filename=req.output_filename or "fields.xlsx",
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
