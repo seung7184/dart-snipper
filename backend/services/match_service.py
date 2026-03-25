@@ -55,7 +55,8 @@ def run_match(
         matched_file = None
         for fname, text in pdf_texts.items():
             if match_type == "exact":
-                if str(cell_value).lower() in text:
+                pattern = r'\b' + re.escape(str(cell_value).lower()) + r'\b'
+                if re.search(pattern, text):
                     matched_file = fname
                     break
             elif match_type == "contains":

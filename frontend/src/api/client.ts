@@ -122,3 +122,9 @@ export async function queryDocuments(pdf_files: string[], question: string) {
     body: JSON.stringify({ pdf_files, question }),
   });
 }
+
+export async function fetchRawFile(filename: string): Promise<ArrayBuffer> {
+  const resp = await fetch(`${BASE}/files/${encodeURIComponent(filename)}/raw`);
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  return resp.arrayBuffer();
+}

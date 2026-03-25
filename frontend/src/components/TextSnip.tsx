@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { extractRegion } from "../api/client";
+import { extractRegion, fetchRawFile } from "../api/client";
 import type { SnipResult } from "../types";
 
 // pdf.js loaded via CDN in index.html
@@ -58,10 +58,7 @@ export default function TextSnip({ selectedFiles }: TextSnipProps) {
     }
     void (async () => {
       try {
-        const resp = await fetch(
-          `http://localhost:8000/api/files/${encodeURIComponent(currentFile)}/raw`,
-        );
-        const buf = await resp.arrayBuffer();
+        const buf = await fetchRawFile(currentFile);
         const lib = window.pdfjsLib;
         if (!lib) {
           setError("pdf.js not loaded — check internet connection");
@@ -176,8 +173,7 @@ export default function TextSnip({ selectedFiles }: TextSnipProps) {
         </div>
         <div
           ref={overlayRef}
-          className="relative overflow-auto border border-gray-200 rounded select-none"
-          style={{ cursor: "crosshair" }}
+          className="relative overflow-auto border border-gray-200 rounded select-none cursor-crosshair"
           onMouseDown={onMouseDown}
           onMouseMove={onMouseMove}
           onMouseUp={(e) => void onMouseUp(e)}
