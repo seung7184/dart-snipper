@@ -3,6 +3,7 @@ import Sidebar from "./components/Sidebar";
 import TextSnip from "./components/TextSnip";
 import TableSnip from "./components/TableSnip";
 import FormExtraction from "./components/FormExtraction";
+import MatchPanel from "./components/MatchPanel";
 
 type Tab = "text" | "table" | "form" | "match" | "mine";
 
@@ -43,7 +44,7 @@ export default function App() {
           {activeTab === "text" && <TextSnip selectedFiles={selectedFiles} />}
           {activeTab === "table" && <TableSnip selectedFiles={selectedFiles} />}
           {activeTab === "form" && <FormExtraction selectedFiles={selectedFiles} />}
-          {activeTab === "match" && <p className="text-gray-400 text-sm">Document Match — coming soon</p>}
+          {activeTab === "match" && <MatchPanel selectedFiles={selectedFiles} />}
           {activeTab === "mine" && <p className="text-gray-400 text-sm">DocuMine — coming soon</p>}
         </div>
       </div>

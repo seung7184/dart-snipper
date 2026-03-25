@@ -18,6 +18,7 @@ from services.excel_service import (
     read_excel_columns,
 )
 from services.ai_service import extract_fields as svc_extract_fields, query_documents as svc_query_documents
+from services.match_service import run_match as svc_run_match
 
 UPLOAD_DIR = Path(__file__).parent / "uploads"
 OUTPUT_DIR = Path(__file__).parent / "outputs"
@@ -92,6 +93,14 @@ def delete_file(filename: str):
         raise HTTPException(status_code=404, detail="File not found")
     target.unlink()
     return {"deleted": filename}
+
+
+@app.get("/api/files/excel-columns")
+def excel_columns_endpoint(filename: str):
+    path = UPLOAD_DIR / filename
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    return read_excel_columns(path)
 
 
 @app.get("/api/files/{filename}/raw")
@@ -202,5 +211,48 @@ def export_fields_endpoint(req: ExportFieldsRequest):
     return FileResponse(
         str(out_path),
         filename=req.output_filename or "fields.xlsx",
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+
+
+class MatchRequest(BaseModel):
+    excel_file: str
+    pdf_files: list[str]
+    match_column: str
+    tolerance: float = 0.0
+    match_type: str = "exact"
+
+
+class ExportMatchRequest(BaseModel):
+    results: list[dict]
+    output_filename: str
+
+
+@app.post("/api/match")
+def match_endpoint(req: MatchRequest):
+    excel_path = UPLOAD_DIR / req.excel_file
+    if not excel_path.exists():
+        raise HTTPException(status_code=404, detail="Excel file not found")
+    pdf_paths = []
+    for pf in req.pdf_files:
+        p = UPLOAD_DIR / pf
+        if not p.exists():
+            raise HTTPException(status_code=404, detail=f"PDF file not found: {pf}")
+        pdf_paths.append(p)
+    try:
+        return svc_run_match(
+            excel_path, pdf_paths, req.match_column, req.tolerance, req.match_type
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/export/match")
+def export_match_endpoint(req: ExportMatchRequest):
+    out_path = OUTPUT_DIR / f"match_{uuid.uuid4().hex}.xlsx"
+    export_match_results_to_xlsx(req.results, out_path)
+    return FileResponse(
+        str(out_path),
+        filename=req.output_filename or "match.xlsx",
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
