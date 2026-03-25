@@ -3,8 +3,12 @@ import datetime
 from pathlib import Path
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
 from pydantic import BaseModel
+from services.pdf_service import (
+    extract_region as svc_extract_region,
+    extract_page_text as svc_extract_page_text,
+)
 
 UPLOAD_DIR = Path(__file__).parent / "uploads"
 OUTPUT_DIR = Path(__file__).parent / "outputs"
@@ -79,3 +83,37 @@ def delete_file(filename: str):
         raise HTTPException(status_code=404, detail="File not found")
     target.unlink()
     return {"deleted": filename}
+
+
+class RegionRequest(BaseModel):
+    filename: str
+    page_number: int
+    x0: float
+    y0: float
+    x1: float
+    y1: float
+
+
+class PageTextRequest(BaseModel):
+    filename: str
+    page_number: int
+
+
+@app.post("/api/extract/region")
+def extract_region_endpoint(req: RegionRequest):
+    path = UPLOAD_DIR / req.filename
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    result = svc_extract_region(path, req.page_number, req.x0, req.y0, req.x1, req.y1)
+    if result.get("error") == "OCR_UNAVAILABLE":
+        raise HTTPException(status_code=503, detail={"error": "OCR_UNAVAILABLE"})
+    return result
+
+
+@app.post("/api/extract/page-text")
+def extract_page_text_endpoint(req: PageTextRequest):
+    path = UPLOAD_DIR / req.filename
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    text = svc_extract_page_text(path, req.page_number)
+    return {"text": text, "page_number": req.page_number}
