@@ -88,6 +88,10 @@ def delete_file(filename: str):
 @app.get("/api/files/{filename}/raw")
 def serve_file_raw(filename: str):
     path = UPLOAD_DIR / filename
+    try:
+        path.resolve().relative_to(UPLOAD_DIR.resolve())
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid filename")
     if not path.exists():
         raise HTTPException(status_code=404, detail="File not found")
     return FileResponse(str(path))
