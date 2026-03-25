@@ -1,0 +1,13 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^brew install anthropic/anthropic/claude && claude --help$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^brew install claude && claude --help$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    },
+    "claudeCode.useTerminal": true
+}
