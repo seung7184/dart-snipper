@@ -171,25 +171,27 @@ export default function TextSnip({ selectedFiles }: TextSnipProps) {
             Next →
           </button>
         </div>
-        <div
-          ref={overlayRef}
-          className="relative overflow-auto border border-gray-200 rounded select-none cursor-crosshair"
-          onMouseDown={onMouseDown}
-          onMouseMove={onMouseMove}
-          onMouseUp={(e) => void onMouseUp(e)}
-        >
-          <canvas ref={canvasRef} className="block" />
-          {rect && (
-            <div
-              className="absolute border-2 border-blue-500 border-dashed bg-blue-500/10 pointer-events-none"
-              style={{
-                left: `${rect.x * 100}%`,
-                top: `${rect.y * 100}%`,
-                width: `${rect.w * 100}%`,
-                height: `${rect.h * 100}%`,
-              }}
-            />
-          )}
+        <div className="overflow-auto border border-gray-200 rounded">
+          <div
+            ref={overlayRef}
+            className="relative inline-block select-none cursor-crosshair"
+            onMouseDown={onMouseDown}
+            onMouseMove={onMouseMove}
+            onMouseUp={(e) => void onMouseUp(e)}
+          >
+            <canvas ref={canvasRef} className="block" />
+            {rect && (
+              <div
+                className="absolute border-2 border-blue-500 border-dashed bg-blue-500/10 pointer-events-none"
+                style={{
+                  left: `${rect.x * 100}%`,
+                  top: `${rect.y * 100}%`,
+                  width: `${rect.w * 100}%`,
+                  height: `${rect.h * 100}%`,
+                }}
+              />
+            )}
+          </div>
         </div>
       </div>
 
