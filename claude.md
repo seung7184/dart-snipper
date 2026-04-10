@@ -183,3 +183,25 @@ Complete and verify each step before moving to the next.
 <!-- 실수와 정답 패턴 모두 기록 -->
 <!-- 형식: YYYY-MM-DD Mistake: [무엇] → Fix: [어떻게] -->
 <!-- 형식: YYYY-MM-DD Pattern: [무엇이 잘 됐는지] -->
+
+## Current Status (2026-04)
+All 5 core features are implemented and functional:
+- Text Snip: PDF viewer with drag-select extraction + OCR fallback
+- Table Snip: pdfplumber table detection + Excel export
+- Form Extraction: Claude API, 12 document types, editable results
+- Document Match: exact/contains/numeric modes, Excel ↔ PDF
+- DocuMine: AI Q&A with source attribution
+
+## Next Priority Features
+1. PDF citation highlighting (show AI answer location visually in PDF)
+2. Financial Statement Verification (sum checks, consistency)
+3. Disclosure Agent (IFRS/GAAP checklist against document)
+4. Workpaper export (all evidence in one file)
+5. Dashboard tab
+
+## Known Constraints
+- No database — all state in localStorage or session; files on filesystem only
+- No auth system — single user assumed
+- Frontend uses pdf.js 3.11.174 via CDN — do NOT upgrade without testing
+- Backend bbox format: percentage-based (0.0–1.0) normalized to page dimensions
+- Frontend bbox drawn as percentage overlay on canvas — keep this consistent
