@@ -47,12 +47,21 @@ def extract_fields(pdf_path: Path, document_type: str) -> dict:
         return {"error": "AI_UNAVAILABLE", "detail": "No text could be extracted from the PDF."}
 
     try:
+        requested_type = document_type or "auto"
         client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
         message = client.messages.create(
             model=CLAUDE_MODEL,
             max_tokens=1000,
             system=FIELD_PROMPT,
-            messages=[{"role": "user", "content": f"Document text:\n{text[:8000]}"}],
+            messages=[
+                {
+                    "role": "user",
+                    "content": (
+                        f"Requested document_type: {requested_type}\n\n"
+                        f"Document text:\n{text[:8000]}"
+                    ),
+                }
+            ],
         )
         raw = message.content[0].text.strip()
         # Strip markdown fences if Claude adds them

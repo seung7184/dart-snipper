@@ -38,6 +38,21 @@ def test_extract_fields_returns_error_when_api_unavailable():
     assert result.get("error") == "AI_UNAVAILABLE"
 
 
+def test_extract_fields_includes_requested_document_type():
+    response = MagicMock()
+    response.content = [MagicMock(text='{"document_type":"invoice","confidence":0.9,"fields":{}}')]
+
+    with patch("services.ai_service.extract_all_text", return_value="some invoice text"):
+        with patch("anthropic.Anthropic") as mock_cls:
+            with patch.dict("os.environ", {"ANTHROPIC_API_KEY": "test-key"}):
+                mock_cls.return_value.messages.create.return_value = response
+                result = extract_fields(Path("fake.pdf"), "invoice")
+
+    assert result["document_type"] == "invoice"
+    kwargs = mock_cls.return_value.messages.create.call_args.kwargs
+    assert "Requested document_type: invoice" in kwargs["messages"][0]["content"]
+
+
 def test_extract_fields_returns_error_when_no_text():
     """Empty text should return AI_UNAVAILABLE immediately."""
     with patch("services.ai_service.extract_all_text", return_value=""):
