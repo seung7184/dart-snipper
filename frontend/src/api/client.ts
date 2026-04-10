@@ -128,3 +128,11 @@ export async function fetchRawFile(filename: string): Promise<ArrayBuffer> {
   if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
   return resp.arrayBuffer();
 }
+
+export async function findQuoteBbox(filename: string, page: number, quote: string) {
+  return request<import("../types").CitationBbox>("/find-quote", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ filename, page, quote }),
+  });
+}

@@ -1,6 +1,29 @@
-import { useState } from "react";
-import { queryDocuments } from "../api/client";
-import type { QueryResponse } from "../types";
+import { useEffect, useRef, useState } from "react";
+import { queryDocuments, findQuoteBbox, fetchRawFile } from "../api/client";
+import type { QueryResponse, CitationBbox } from "../types";
+
+// pdf.js loaded via CDN in index.html
+declare global {
+  interface Window {
+    pdfjsLib: {
+      GlobalWorkerOptions: { workerSrc: string };
+      getDocument: (src: { data: Uint8Array }) => { promise: Promise<PDFDocumentProxy> };
+    };
+  }
+}
+
+interface PDFDocumentProxy {
+  numPages: number;
+  getPage: (n: number) => Promise<PDFPageProxy>;
+}
+
+interface PDFPageProxy {
+  getViewport: (opts: { scale: number }) => { width: number; height: number };
+  render: (ctx: {
+    canvasContext: CanvasRenderingContext2D;
+    viewport: { width: number; height: number };
+  }) => { promise: Promise<void> };
+}
 
 interface DocuMineProps {
   selectedFiles: string[];
@@ -26,6 +49,130 @@ function confidenceBadge(c: string) {
   return "bg-red-100 text-red-700";
 }
 
+interface CitationViewerProps {
+  file: string;
+  page: number;
+  quote: string;
+  onClose: () => void;
+}
+
+function CitationViewer({ file, page, quote, onClose }: CitationViewerProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [pdfDoc, setPdfDoc] = useState<PDFDocumentProxy | null>(null);
+  const [totalPages, setTotalPages] = useState(0);
+  const [currentPage, setCurrentPage] = useState(page);
+  const [bbox, setBbox] = useState<CitationBbox | null>(null);
+  const [loadingPdf, setLoadingPdf] = useState(true);
+  const [loadErr, setLoadErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    setLoadingPdf(true);
+    setLoadErr(null);
+    setPdfDoc(null);
+    void (async () => {
+      try {
+        const buf = await fetchRawFile(file);
+        const lib = window.pdfjsLib;
+        if (!lib) throw new Error("pdf.js not loaded — check internet connection");
+        const doc = await lib.getDocument({ data: new Uint8Array(buf) }).promise;
+        setPdfDoc(doc);
+        setTotalPages(doc.numPages);
+        setCurrentPage(page);
+      } catch (e) {
+        setLoadErr(String(e));
+      } finally {
+        setLoadingPdf(false);
+      }
+    })();
+  }, [file, page]);
+
+  useEffect(() => {
+    if (!pdfDoc || !canvasRef.current) return;
+    setBbox(null);
+    void (async () => {
+      const pg = await pdfDoc.getPage(currentPage);
+      const viewport = pg.getViewport({ scale: 1.5 });
+      const canvas = canvasRef.current!;
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      const ctx = canvas.getContext("2d")!;
+      await pg.render({ canvasContext: ctx, viewport }).promise;
+      if (currentPage === page) {
+        try {
+          const result = await findQuoteBbox(file, page, quote);
+          setBbox(result);
+        } catch {
+          // ignore bbox errors
+        }
+      }
+    })();
+  }, [pdfDoc, currentPage, file, page, quote]);
+
+  return (
+    <div className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center overflow-y-auto">
+      <div className="bg-white rounded p-4 max-w-3xl w-full mx-4 mt-16 relative">
+        <button
+          onClick={onClose}
+          className="absolute top-3 right-3 text-sm text-gray-500 hover:text-gray-800 border rounded px-2 py-0.5"
+        >
+          Close
+        </button>
+        <h3 className="text-sm font-medium text-gray-700 mb-3">
+          {file} — Source: Page {page}
+        </h3>
+        <div className="flex items-center gap-3 mb-3">
+          <button
+            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+            disabled={currentPage <= 1}
+            className="px-3 py-1 text-sm bg-gray-100 rounded disabled:opacity-40"
+          >
+            ← Prev
+          </button>
+          <span className="text-sm text-gray-600">
+            Page {currentPage} / {totalPages || "?"}
+          </span>
+          <button
+            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+            disabled={currentPage >= totalPages}
+            className="px-3 py-1 text-sm bg-gray-100 rounded disabled:opacity-40"
+          >
+            Next →
+          </button>
+        </div>
+        {loadingPdf && (
+          <div className="text-sm text-gray-500 animate-pulse">Loading PDF...</div>
+        )}
+        {loadErr && (
+          <div className="text-sm text-red-600">{loadErr}</div>
+        )}
+        {!loadingPdf && !loadErr && (
+          <div className="overflow-auto border border-gray-200 rounded">
+            <div className="relative inline-block">
+              <canvas ref={canvasRef} className="block" />
+              {bbox?.found && bbox.bbox && currentPage === page && (
+                <div
+                  className="absolute bg-yellow-400/40 border-2 border-yellow-500 pointer-events-none"
+                  style={{
+                    left: `${bbox.bbox.x0 * 100}%`,
+                    top: `${bbox.bbox.y0 * 100}%`,
+                    width: `${(bbox.bbox.x1 - bbox.bbox.x0) * 100}%`,
+                    height: `${(bbox.bbox.y1 - bbox.bbox.y0) * 100}%`,
+                  }}
+                />
+              )}
+            </div>
+          </div>
+        )}
+        {bbox && !bbox.found && currentPage === page && (
+          <p className="text-xs text-gray-400 mt-2">
+            Source location could not be pinpointed on this page.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 let idCounter = 0;
 
 export default function DocuMine({ selectedFiles }: DocuMineProps) {
@@ -34,6 +181,11 @@ export default function DocuMine({ selectedFiles }: DocuMineProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedPdfs, setSelectedPdfs] = useState<Set<string>>(new Set());
+  const [activeCitation, setActiveCitation] = useState<{
+    file: string;
+    page: number;
+    quote: string;
+  } | null>(null);
 
   const pdfFiles = selectedFiles.filter((f) => f.endsWith(".pdf"));
 
@@ -74,6 +226,15 @@ export default function DocuMine({ selectedFiles }: DocuMineProps) {
 
   return (
     <div className="flex flex-col h-full gap-4">
+      {activeCitation && (
+        <CitationViewer
+          file={activeCitation.file}
+          page={activeCitation.page}
+          quote={activeCitation.quote}
+          onClose={() => setActiveCitation(null)}
+        />
+      )}
+
       {error && (
         <div className="bg-red-50 text-red-700 text-sm p-3 rounded border border-red-200">
           {error}
@@ -152,12 +313,26 @@ export default function DocuMine({ selectedFiles }: DocuMineProps) {
                       )}
                     </blockquote>
                   )}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <span
                     className={`text-xs px-2 py-0.5 rounded ${confidenceBadge(entry.response.confidence)}`}
                   >
                     {entry.response.confidence}
                   </span>
+                  {entry.response.source_file && entry.response.source_page > 0 && (
+                    <button
+                      onClick={() =>
+                        setActiveCitation({
+                          file: entry.response.source_file,
+                          page: entry.response.source_page,
+                          quote: entry.response.source_quote,
+                        })
+                      }
+                      className="text-xs px-2 py-0.5 rounded border border-blue-300 text-blue-600 hover:bg-blue-50"
+                    >
+                      View in PDF
+                    </button>
+                  )}
                   <button
                     onClick={() => setApproval(entry.id, "approved")}
                     className={`text-xs px-2 py-0.5 rounded border ${

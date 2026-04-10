@@ -49,12 +49,19 @@ export interface MatchResponse {
   };
 }
 
+export interface CitationBbox {
+  found: boolean;
+  page: number;
+  bbox: { x0: number; y0: number; x1: number; y1: number } | null;
+}
+
 export interface QueryResponse {
   answer: string;
   source_quote: string;
   source_file: string;
   source_page: number;
   confidence: "high" | "medium" | "low";
+  citation_bbox?: CitationBbox | null;
 }
 
 export interface ExcelColumnsResponse {

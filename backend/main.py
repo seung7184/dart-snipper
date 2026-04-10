@@ -17,7 +17,11 @@ from services.excel_service import (
     export_match_results_to_xlsx,
     read_excel_columns,
 )
-from services.ai_service import extract_fields as svc_extract_fields, query_documents as svc_query_documents
+from services.ai_service import (
+    extract_fields as svc_extract_fields,
+    query_documents as svc_query_documents,
+    find_quote_bbox,
+)
 from services.match_service import run_match as svc_run_match
 
 UPLOAD_DIR = Path(__file__).parent / "uploads"
@@ -267,6 +271,7 @@ class QueryRequest(BaseModel):
 @app.post("/api/query")
 def query_endpoint(req: QueryRequest):
     pdf_texts = []
+    pdf_paths_map: dict[str, Path] = {}
     for filename in req.pdf_files:
         path = UPLOAD_DIR / filename
         if not path.exists():
@@ -276,7 +281,26 @@ def query_endpoint(req: QueryRequest):
             for page in pdf.pages:
                 pages.append(page.extract_text() or "")
         pdf_texts.append({"filename": filename, "pages": pages})
-    result = svc_query_documents(pdf_texts, req.question)
+        pdf_paths_map[filename] = path
+    result = svc_query_documents(pdf_texts, req.question, pdf_paths_map)
     if result.get("error") == "AI_UNAVAILABLE":
         raise HTTPException(status_code=503, detail=result)
     return result
+
+
+class FindQuoteRequest(BaseModel):
+    filename: str
+    page: int
+    quote: str
+
+
+@app.post("/api/find-quote")
+def find_quote_endpoint(req: FindQuoteRequest):
+    path = UPLOAD_DIR / req.filename
+    try:
+        path.resolve().relative_to(UPLOAD_DIR.resolve())
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid filename")
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    return find_quote_bbox(path, req.page, req.quote)
