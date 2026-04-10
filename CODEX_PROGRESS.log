@@ -383,3 +383,267 @@ PHASE A COMPLETE Fri Apr 10 18:26:12 KST 2026
 PHASE B COMPLETE Fri Apr 10 18:26:30 KST 2026
 PHASE C COMPLETE Fri Apr 10 18:27:14 KST 2026
 PHASE D COMPLETE Fri Apr 10 18:27:48 KST 2026
+PHASE A COMPLETE Fri Apr 10 18:50:38 KST 2026
+PHASE B COMPLETE Fri Apr 10 18:51:20 KST 2026
+PHASE C COMPLETE Fri Apr 10 18:51:20 KST 2026
+PHASE D COMPLETE Fri Apr 10 18:51:20 KST 2026
+FINAL TEST RUN Fri Apr 10 18:51:20 KST 2026
+============================= test session starts ==============================
+platform darwin -- Python 3.9.6, pytest-8.2.0, pluggy-1.6.0 -- /Users/seungjaehong/Documents/CodeSpace/dart-data_snipper/dart-snipper/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/seungjaehong/Documents/CodeSpace/dart-data_snipper/dart-snipper/backend
+plugins: anyio-4.12.1, asyncio-0.23.6
+asyncio: mode=strict
+collecting ... collected 46 items
+
+tests/test_ai_service.py::test_parse_query_response_high_confidence PASSED [  2%]
+tests/test_ai_service.py::test_parse_query_response_not_found PASSED     [  4%]
+tests/test_ai_service.py::test_extract_fields_returns_error_when_api_unavailable PASSED [  6%]
+tests/test_ai_service.py::test_extract_fields_includes_requested_document_type PASSED [  8%]
+tests/test_ai_service.py::test_extract_fields_returns_error_when_no_text PASSED [ 10%]
+tests/test_api.py::test_health PASSED                                    [ 13%]
+tests/test_api.py::test_upload_pdf PASSED                                [ 15%]
+tests/test_api.py::test_upload_rejects_wrong_type PASSED                 [ 17%]
+tests/test_api.py::test_list_files PASSED                                [ 19%]
+tests/test_api.py::test_delete_file PASSED                               [ 21%]
+tests/test_disclosure_service.py::test_get_checklists_returns_list PASSED [ 23%]
+tests/test_disclosure_service.py::test_run_checklist_empty_text_returns_error PASSED [ 26%]
+tests/test_disclosure_service.py::test_run_checklist_api_error_returns_unavailable PASSED [ 28%]
+tests/test_disclosure_service.py::test_run_checklist_parses_valid_response PASSED [ 30%]
+tests/test_disclosure_service.py::test_built_in_ifrs_checklist_has_items PASSED [ 32%]
+tests/test_disclosure_service.py::test_run_checklist_with_multiple_items PASSED [ 34%]
+tests/test_excel_service.py::test_export_tables_creates_file PASSED      [ 36%]
+tests/test_excel_service.py::test_export_fields_creates_file PASSED      [ 39%]
+tests/test_excel_service.py::test_read_excel_columns PASSED              [ 41%]
+tests/test_fin_service.py::test_sum_check_returns_ai_unavailable_when_no_text PASSED [ 43%]
+tests/test_fin_service.py::test_sum_check_returns_ai_unavailable_on_api_error PASSED [ 45%]
+tests/test_fin_service.py::test_sum_check_parses_valid_response PASSED   [ 47%]
+tests/test_fin_service.py::test_cross_reference_returns_error_on_empty PASSED [ 50%]
+tests/test_fin_service.py::test_prior_year_compare_returns_error_when_file_empty PASSED [ 52%]
+tests/test_fin_service.py::test_prior_year_parses_comparisons PASSED     [ 54%]
+tests/test_match_service.py::test_exact_match_found PASSED               [ 56%]
+tests/test_match_service.py::test_numeric_match_within_tolerance PASSED  [ 58%]
+tests/test_match_service.py::test_numeric_match_outside_tolerance PASSED [ 60%]
+tests/test_match_service.py::test_summary_counts PASSED                  [ 63%]
+tests/test_match_service.py::test_exact_match_no_false_positive PASSED   [ 65%]
+tests/test_match_service.py::test_exact_match_word_boundary PASSED       [ 67%]
+tests/test_match_service.py::test_fuzzy_match_minor_variation PASSED     [ 69%]
+tests/test_match_service.py::test_fuzzy_match_different_company PASSED   [ 71%]
+tests/test_match_service.py::test_pagination_first_page PASSED           [ 73%]
+tests/test_match_service.py::test_pagination_last_page PASSED            [ 76%]
+tests/test_match_service.py::test_pagination_beyond_total PASSED         [ 78%]
+tests/test_pdf_service.py::test_extract_page_text_returns_string PASSED  [ 80%]
+tests/test_pdf_service.py::test_extract_region_returns_pdfplumber_when_text_found PASSED [ 82%]
+tests/test_pdf_service.py::test_extract_region_falls_back_to_ocr_unavailable_when_no_text PASSED [ 84%]
+tests/test_pdf_service.py::test_extract_all_tables_empty_pdf PASSED      [ 86%]
+tests/test_pdf_service.py::test_extract_all_tables_with_header_row PASSED [ 89%]
+tests/test_workpaper_service.py::test_empty_workpaper_creates_4_sheets PASSED [ 91%]
+tests/test_workpaper_service.py::test_workpaper_with_snips PASSED        [ 93%]
+tests/test_workpaper_service.py::test_workpaper_with_matches PASSED      [ 95%]
+tests/test_workpaper_service.py::test_workpaper_with_extractions PASSED  [ 97%]
+tests/test_workpaper_service.py::test_cover_sheet_has_title PASSED       [100%]
+
+============================== 46 passed in 0.56s ==============================
+ALL CODEX PHASES COMPLETE Fri Apr 10 18:51:21 KST 2026
+PHASE A COMPLETE Fri Apr 10 18:57:57 KST 2026
+PHASE B COMPLETE Fri Apr 10 18:57:57 KST 2026
+PHASE C COMPLETE Fri Apr 10 18:57:57 KST 2026
+PHASE D COMPLETE Fri Apr 10 18:57:57 KST 2026
+PHASE A COMPLETE Fri Apr 10 19:04:29 KST 2026
+PHASE B COMPLETE Fri Apr 10 19:04:49 KST 2026
+PHASE C COMPLETE Fri Apr 10 19:04:49 KST 2026
+PHASE D COMPLETE Fri Apr 10 19:04:49 KST 2026
+FINAL TEST RUN Fri Apr 10 19:04:49 KST 2026
+============================= test session starts ==============================
+platform darwin -- Python 3.9.6, pytest-8.2.0, pluggy-1.6.0 -- /Users/seungjaehong/Documents/CodeSpace/dart-data_snipper/dart-snipper/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/seungjaehong/Documents/CodeSpace/dart-data_snipper/dart-snipper
+plugins: anyio-4.12.1, asyncio-0.23.6
+asyncio: mode=strict
+collecting ... collected 46 items
+
+backend/tests/test_ai_service.py::test_parse_query_response_high_confidence PASSED [  2%]
+backend/tests/test_ai_service.py::test_parse_query_response_not_found PASSED [  4%]
+backend/tests/test_ai_service.py::test_extract_fields_returns_error_when_api_unavailable PASSED [  6%]
+backend/tests/test_ai_service.py::test_extract_fields_includes_requested_document_type PASSED [  8%]
+backend/tests/test_ai_service.py::test_extract_fields_returns_error_when_no_text PASSED [ 10%]
+backend/tests/test_api.py::test_health PASSED                            [ 13%]
+backend/tests/test_api.py::test_upload_pdf PASSED                        [ 15%]
+backend/tests/test_api.py::test_upload_rejects_wrong_type PASSED         [ 17%]
+backend/tests/test_api.py::test_list_files PASSED                        [ 19%]
+backend/tests/test_api.py::test_delete_file PASSED                       [ 21%]
+backend/tests/test_disclosure_service.py::test_get_checklists_returns_list PASSED [ 23%]
+backend/tests/test_disclosure_service.py::test_run_checklist_empty_text_returns_error PASSED [ 26%]
+backend/tests/test_disclosure_service.py::test_run_checklist_api_error_returns_unavailable PASSED [ 28%]
+backend/tests/test_disclosure_service.py::test_run_checklist_parses_valid_response PASSED [ 30%]
+backend/tests/test_disclosure_service.py::test_built_in_ifrs_checklist_has_items PASSED [ 32%]
+backend/tests/test_disclosure_service.py::test_run_checklist_with_multiple_items PASSED [ 34%]
+backend/tests/test_excel_service.py::test_export_tables_creates_file PASSED [ 36%]
+backend/tests/test_excel_service.py::test_export_fields_creates_file PASSED [ 39%]
+backend/tests/test_excel_service.py::test_read_excel_columns PASSED      [ 41%]
+backend/tests/test_fin_service.py::test_sum_check_returns_ai_unavailable_when_no_text PASSED [ 43%]
+backend/tests/test_fin_service.py::test_sum_check_returns_ai_unavailable_on_api_error PASSED [ 45%]
+backend/tests/test_fin_service.py::test_sum_check_parses_valid_response PASSED [ 47%]
+backend/tests/test_fin_service.py::test_cross_reference_returns_error_on_empty PASSED [ 50%]
+backend/tests/test_fin_service.py::test_prior_year_compare_returns_error_when_file_empty PASSED [ 52%]
+backend/tests/test_fin_service.py::test_prior_year_parses_comparisons PASSED [ 54%]
+backend/tests/test_match_service.py::test_exact_match_found PASSED       [ 56%]
+backend/tests/test_match_service.py::test_numeric_match_within_tolerance PASSED [ 58%]
+backend/tests/test_match_service.py::test_numeric_match_outside_tolerance PASSED [ 60%]
+backend/tests/test_match_service.py::test_summary_counts PASSED          [ 63%]
+backend/tests/test_match_service.py::test_exact_match_no_false_positive PASSED [ 65%]
+backend/tests/test_match_service.py::test_exact_match_word_boundary PASSED [ 67%]
+backend/tests/test_match_service.py::test_fuzzy_match_minor_variation PASSED [ 69%]
+backend/tests/test_match_service.py::test_fuzzy_match_different_company PASSED [ 71%]
+backend/tests/test_match_service.py::test_pagination_first_page PASSED   [ 73%]
+backend/tests/test_match_service.py::test_pagination_last_page PASSED    [ 76%]
+backend/tests/test_match_service.py::test_pagination_beyond_total PASSED [ 78%]
+backend/tests/test_pdf_service.py::test_extract_page_text_returns_string PASSED [ 80%]
+backend/tests/test_pdf_service.py::test_extract_region_returns_pdfplumber_when_text_found PASSED [ 82%]
+backend/tests/test_pdf_service.py::test_extract_region_falls_back_to_ocr_unavailable_when_no_text PASSED [ 84%]
+backend/tests/test_pdf_service.py::test_extract_all_tables_empty_pdf PASSED [ 86%]
+backend/tests/test_pdf_service.py::test_extract_all_tables_with_header_row PASSED [ 89%]
+backend/tests/test_workpaper_service.py::test_empty_workpaper_creates_4_sheets PASSED [ 91%]
+backend/tests/test_workpaper_service.py::test_workpaper_with_snips PASSED [ 93%]
+backend/tests/test_workpaper_service.py::test_workpaper_with_matches PASSED [ 95%]
+backend/tests/test_workpaper_service.py::test_workpaper_with_extractions PASSED [ 97%]
+backend/tests/test_workpaper_service.py::test_cover_sheet_has_title PASSED [100%]
+
+============================== 46 passed in 0.55s ==============================
+ALL CODEX PHASES COMPLETE Fri Apr 10 19:04:58 KST 2026
+ALL CODEX PHASES COMPLETE Fri Apr 10 19:05:07 KST 2026
+PHASE A COMPLETE Fri Apr 10 19:12:08 KST 2026
+PHASE B COMPLETE Fri Apr 10 19:12:25 KST 2026
+PHASE C COMPLETE Fri Apr 10 19:12:25 KST 2026
+PHASE D COMPLETE Fri Apr 10 19:12:25 KST 2026
+FINAL TEST RUN Fri Apr 10 19:12:25 KST 2026
+============================= test session starts ==============================
+platform darwin -- Python 3.9.6, pytest-8.2.0, pluggy-1.6.0 -- /Users/seungjaehong/Documents/CodeSpace/dart-data_snipper/dart-snipper/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/seungjaehong/Documents/CodeSpace/dart-data_snipper/dart-snipper/backend
+plugins: anyio-4.12.1, asyncio-0.23.6
+asyncio: mode=strict
+collecting ... collected 46 items
+
+tests/test_ai_service.py::test_parse_query_response_high_confidence PASSED [  2%]
+tests/test_ai_service.py::test_parse_query_response_not_found PASSED     [  4%]
+tests/test_ai_service.py::test_extract_fields_returns_error_when_api_unavailable PASSED [  6%]
+tests/test_ai_service.py::test_extract_fields_includes_requested_document_type PASSED [  8%]
+tests/test_ai_service.py::test_extract_fields_returns_error_when_no_text PASSED [ 10%]
+tests/test_api.py::test_health PASSED                                    [ 13%]
+tests/test_api.py::test_upload_pdf PASSED                                [ 15%]
+tests/test_api.py::test_upload_rejects_wrong_type PASSED                 [ 17%]
+tests/test_api.py::test_list_files PASSED                                [ 19%]
+tests/test_api.py::test_delete_file PASSED                               [ 21%]
+tests/test_disclosure_service.py::test_get_checklists_returns_list PASSED [ 23%]
+tests/test_disclosure_service.py::test_run_checklist_empty_text_returns_error PASSED [ 26%]
+tests/test_disclosure_service.py::test_run_checklist_api_error_returns_unavailable PASSED [ 28%]
+tests/test_disclosure_service.py::test_run_checklist_parses_valid_response PASSED [ 30%]
+tests/test_disclosure_service.py::test_built_in_ifrs_checklist_has_items PASSED [ 32%]
+tests/test_disclosure_service.py::test_run_checklist_with_multiple_items PASSED [ 34%]
+tests/test_excel_service.py::test_export_tables_creates_file PASSED      [ 36%]
+tests/test_excel_service.py::test_export_fields_creates_file PASSED      [ 39%]
+tests/test_excel_service.py::test_read_excel_columns PASSED              [ 41%]
+tests/test_fin_service.py::test_sum_check_returns_ai_unavailable_when_no_text PASSED [ 43%]
+tests/test_fin_service.py::test_sum_check_returns_ai_unavailable_on_api_error PASSED [ 45%]
+tests/test_fin_service.py::test_sum_check_parses_valid_response PASSED   [ 47%]
+tests/test_fin_service.py::test_cross_reference_returns_error_on_empty PASSED [ 50%]
+tests/test_fin_service.py::test_prior_year_compare_returns_error_when_file_empty PASSED [ 52%]
+tests/test_fin_service.py::test_prior_year_parses_comparisons PASSED     [ 54%]
+tests/test_match_service.py::test_exact_match_found PASSED               [ 56%]
+tests/test_match_service.py::test_numeric_match_within_tolerance PASSED  [ 58%]
+tests/test_match_service.py::test_numeric_match_outside_tolerance PASSED [ 60%]
+tests/test_match_service.py::test_summary_counts PASSED                  [ 63%]
+tests/test_match_service.py::test_exact_match_no_false_positive PASSED   [ 65%]
+tests/test_match_service.py::test_exact_match_word_boundary PASSED       [ 67%]
+tests/test_match_service.py::test_fuzzy_match_minor_variation PASSED     [ 69%]
+tests/test_match_service.py::test_fuzzy_match_different_company PASSED   [ 71%]
+tests/test_match_service.py::test_pagination_first_page PASSED           [ 73%]
+tests/test_match_service.py::test_pagination_last_page PASSED            [ 76%]
+tests/test_match_service.py::test_pagination_beyond_total PASSED         [ 78%]
+tests/test_pdf_service.py::test_extract_page_text_returns_string PASSED  [ 80%]
+tests/test_pdf_service.py::test_extract_region_returns_pdfplumber_when_text_found PASSED [ 82%]
+tests/test_pdf_service.py::test_extract_region_falls_back_to_ocr_unavailable_when_no_text PASSED [ 84%]
+tests/test_pdf_service.py::test_extract_all_tables_empty_pdf PASSED      [ 86%]
+tests/test_pdf_service.py::test_extract_all_tables_with_header_row PASSED [ 89%]
+tests/test_workpaper_service.py::test_empty_workpaper_creates_4_sheets PASSED [ 91%]
+tests/test_workpaper_service.py::test_workpaper_with_snips PASSED        [ 93%]
+tests/test_workpaper_service.py::test_workpaper_with_matches PASSED      [ 95%]
+tests/test_workpaper_service.py::test_workpaper_with_extractions PASSED  [ 97%]
+tests/test_workpaper_service.py::test_cover_sheet_has_title PASSED       [100%]
+
+============================== 46 passed in 0.68s ==============================
+ALL CODEX PHASES COMPLETE Fri Apr 10 19:12:26 KST 2026
+PHASE A COMPLETE Fri Apr 10 19:20:18 KST 2026
+PHASE B COMPLETE Fri Apr 10 19:20:18 KST 2026
+PHASE C COMPLETE Fri Apr 10 19:20:18 KST 2026
+PHASE D COMPLETE Fri Apr 10 19:20:18 KST 2026
+PHASE A COMPLETE Fri Apr 10 19:26:55 KST 2026
+ALL CODEX PHASES COMPLETE Fri Apr 10 19:27:13 KST 2026
+PHASE B COMPLETE Fri Apr 10 19:27:13 KST 2026
+PHASE C COMPLETE Fri Apr 10 19:27:13 KST 2026
+PHASE D COMPLETE Fri Apr 10 19:27:13 KST 2026
+FINAL TEST RUN Fri Apr 10 19:27:13 KST 2026
+============================= test session starts ==============================
+platform darwin -- Python 3.9.6, pytest-8.2.0, pluggy-1.6.0 -- /Users/seungjaehong/Documents/CodeSpace/dart-data_snipper/dart-snipper/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/seungjaehong/Documents/CodeSpace/dart-data_snipper/dart-snipper/backend
+plugins: anyio-4.12.1, asyncio-0.23.6
+asyncio: mode=strict
+collecting ... collected 46 items
+
+tests/test_ai_service.py::test_parse_query_response_high_confidence PASSED [  2%]
+tests/test_ai_service.py::test_parse_query_response_not_found PASSED     [  4%]
+tests/test_ai_service.py::test_extract_fields_returns_error_when_api_unavailable PASSED [  6%]
+tests/test_ai_service.py::test_extract_fields_includes_requested_document_type PASSED [  8%]
+tests/test_ai_service.py::test_extract_fields_returns_error_when_no_text PASSED [ 10%]
+tests/test_api.py::test_health PASSED                                    [ 13%]
+tests/test_api.py::test_upload_pdf PASSED                                [ 15%]
+tests/test_api.py::test_upload_rejects_wrong_type PASSED                 [ 17%]
+tests/test_api.py::test_list_files PASSED                                [ 19%]
+tests/test_api.py::test_delete_file PASSED                               [ 21%]
+tests/test_disclosure_service.py::test_get_checklists_returns_list PASSED [ 23%]
+tests/test_disclosure_service.py::test_run_checklist_empty_text_returns_error PASSED [ 26%]
+tests/test_disclosure_service.py::test_run_checklist_api_error_returns_unavailable PASSED [ 28%]
+tests/test_disclosure_service.py::test_run_checklist_parses_valid_response PASSED [ 30%]
+tests/test_disclosure_service.py::test_built_in_ifrs_checklist_has_items PASSED [ 32%]
+tests/test_disclosure_service.py::test_run_checklist_with_multiple_items PASSED [ 34%]
+tests/test_excel_service.py::test_export_tables_creates_file PASSED      [ 36%]
+tests/test_excel_service.py::test_export_fields_creates_file PASSED      [ 39%]
+tests/test_excel_service.py::test_read_excel_columns PASSED              [ 41%]
+tests/test_fin_service.py::test_sum_check_returns_ai_unavailable_when_no_text PASSED [ 43%]
+tests/test_fin_service.py::test_sum_check_returns_ai_unavailable_on_api_error PASSED [ 45%]
+tests/test_fin_service.py::test_sum_check_parses_valid_response PASSED   [ 47%]
+tests/test_fin_service.py::test_cross_reference_returns_error_on_empty PASSED [ 50%]
+tests/test_fin_service.py::test_prior_year_compare_returns_error_when_file_empty PASSED [ 52%]
+tests/test_fin_service.py::test_prior_year_parses_comparisons PASSED     [ 54%]
+tests/test_match_service.py::test_exact_match_found PASSED               [ 56%]
+tests/test_match_service.py::test_numeric_match_within_tolerance PASSED  [ 58%]
+tests/test_match_service.py::test_numeric_match_outside_tolerance PASSED [ 60%]
+tests/test_match_service.py::test_summary_counts PASSED                  [ 63%]
+tests/test_match_service.py::test_exact_match_no_false_positive PASSED   [ 65%]
+tests/test_match_service.py::test_exact_match_word_boundary PASSED       [ 67%]
+tests/test_match_service.py::test_fuzzy_match_minor_variation PASSED     [ 69%]
+tests/test_match_service.py::test_fuzzy_match_different_company PASSED   [ 71%]
+tests/test_match_service.py::test_pagination_first_page PASSED           [ 73%]
+tests/test_match_service.py::test_pagination_last_page PASSED            [ 76%]
+tests/test_match_service.py::test_pagination_beyond_total PASSED         [ 78%]
+tests/test_pdf_service.py::test_extract_page_text_returns_string PASSED  [ 80%]
+tests/test_pdf_service.py::test_extract_region_returns_pdfplumber_when_text_found PASSED [ 82%]
+tests/test_pdf_service.py::test_extract_region_falls_back_to_ocr_unavailable_when_no_text PASSED [ 84%]
+tests/test_pdf_service.py::test_extract_all_tables_empty_pdf PASSED      [ 86%]
+tests/test_pdf_service.py::test_extract_all_tables_with_header_row PASSED [ 89%]
+tests/test_workpaper_service.py::test_empty_workpaper_creates_4_sheets PASSED [ 91%]
+tests/test_workpaper_service.py::test_workpaper_with_snips PASSED        [ 93%]
+tests/test_workpaper_service.py::test_workpaper_with_matches PASSED      [ 95%]
+tests/test_workpaper_service.py::test_workpaper_with_extractions PASSED  [ 97%]
+tests/test_workpaper_service.py::test_cover_sheet_has_title PASSED       [100%]
+
+============================== 46 passed in 0.61s ==============================
+PHASE A COMPLETE Fri Apr 10 19:33:21 KST 2026
+PHASE B COMPLETE Fri Apr 10 19:34:06 KST 2026
+PHASE C COMPLETE Fri Apr 10 19:34:06 KST 2026
+PHASE D COMPLETE Fri Apr 10 19:34:06 KST 2026
+FINAL TEST RUN Fri Apr 10 19:34:06 KST 2026
+Full pytest output recorded in backend/CODEX_PROGRESS.log
+ALL CODEX PHASES COMPLETE Fri Apr 10 19:34:06 KST 2026
