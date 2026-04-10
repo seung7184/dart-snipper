@@ -83,13 +83,10 @@ def run_match(
 
                 threshold = max(0.0, min(1.0, tolerance if tolerance > 0 else 0.85))
                 target = re.sub(r"\W+", " ", str(cell_value).lower()).strip()
-                search_text = re.sub(r"\W+", " ", text).strip()
-                if target and target in search_text:
-                    matched_file = fname
-                    break
+                normalized_text = re.sub(r"\W+", " ", text).strip()
                 best_ratio = 0.0
-                for i in range(0, max(1, len(search_text) - len(target) + 1), 50):
-                    window = search_text[i : i + len(target) + 20]
+                for i in range(0, max(1, len(normalized_text) - len(target) + 1)):
+                    window = normalized_text[i : i + len(target) + 20]
                     ratio = SequenceMatcher(None, target, window[:len(target)]).ratio()
                     if ratio > best_ratio:
                         best_ratio = ratio
