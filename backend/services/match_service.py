@@ -66,7 +66,7 @@ def run_match(
         matched_file = None
         for fname, text in pdf_texts.items():
             if match_type == "exact":
-                pattern = r'\b' + re.escape(str(cell_value).lower()) + r'\b'
+                pattern = r"\b" + re.escape(str(cell_value).lower()) + r"\b"
                 if re.search(pattern, text):
                     matched_file = fname
                     break
@@ -83,25 +83,10 @@ def run_match(
 
                 threshold = max(0.0, min(1.0, tolerance if tolerance > 0 else 0.85))
                 target = str(cell_value).lower()
-                normalized_target = re.sub(r"\W+", "", target)
-                normalized_text = re.sub(r"\W+", "", text)
-                if normalized_target and normalized_target in normalized_text:
-                    matched_file = fname
-                    break
                 best_ratio = 0.0
                 for i in range(0, max(1, len(text) - len(target)), 50):
-                    window = text[i:i + len(target) + 20]
+                    window = text[i : i + len(target) + 20]
                     ratio = SequenceMatcher(None, target, window[:len(target)]).ratio()
-                    normalized_window = re.sub(r"\W+", "", window)
-                    if normalized_target:
-                        ratio = max(
-                            ratio,
-                            SequenceMatcher(
-                                None,
-                                normalized_target,
-                                normalized_window[:len(normalized_target)],
-                            ).ratio(),
-                        )
                     if ratio > best_ratio:
                         best_ratio = ratio
                 if best_ratio >= threshold:
