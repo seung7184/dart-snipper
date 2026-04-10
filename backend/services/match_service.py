@@ -84,34 +84,26 @@ def run_match(
                 threshold = max(0.0, min(1.0, tolerance if tolerance > 0 else 0.85))
                 target = str(cell_value).lower()
                 normalized_target = re.sub(r"\W+", "", target)
-                normalized_text = re.sub(r"\W+", "", text.lower())
+                normalized_text = re.sub(r"\W+", "", text)
                 if normalized_target and normalized_target in normalized_text:
                     matched_file = fname
                     break
                 best_ratio = 0.0
-                max_offset = max(1, len(text) - len(target) + 1)
-                for i in range(0, max_offset, 50):
+                for i in range(0, max(1, len(text) - len(target)), 50):
                     window = text[i:i + len(target) + 20]
                     ratio = SequenceMatcher(None, target, window[:len(target)]).ratio()
-                    normalized_window = re.sub(r"\W+", "", window.lower())
-                    normalized_ratio = SequenceMatcher(
-                        None,
-                        normalized_target,
-                        normalized_window[:len(normalized_target)],
-                    ).ratio()
-                    ratio = max(ratio, normalized_ratio)
+                    normalized_window = re.sub(r"\W+", "", window)
+                    if normalized_target:
+                        ratio = max(
+                            ratio,
+                            SequenceMatcher(
+                                None,
+                                normalized_target,
+                                normalized_window[:len(normalized_target)],
+                            ).ratio(),
+                        )
                     if ratio > best_ratio:
                         best_ratio = ratio
-                if max_offset > 1:
-                    window = text[max_offset - 1:max_offset - 1 + len(target) + 20]
-                    ratio = SequenceMatcher(None, target, window[:len(target)]).ratio()
-                    normalized_window = re.sub(r"\W+", "", window.lower())
-                    normalized_ratio = SequenceMatcher(
-                        None,
-                        normalized_target,
-                        normalized_window[:len(normalized_target)],
-                    ).ratio()
-                    best_ratio = max(best_ratio, ratio, normalized_ratio)
                 if best_ratio >= threshold:
                     matched_file = fname
                     break
