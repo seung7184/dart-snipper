@@ -227,6 +227,7 @@ class MatchRequest(BaseModel):
     pdf_files: list[str]
     match_column: str
     tolerance: float = 0.0
+    # Valid values include "exact", "contains", "numeric", and "fuzzy".
     match_type: str = "exact"
     page: int = 1
     page_size: int = 100
