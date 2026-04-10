@@ -129,10 +129,54 @@ export async function fetchRawFile(filename: string): Promise<ArrayBuffer> {
   return resp.arrayBuffer();
 }
 
+export async function runSumCheck(filename: string) {
+  return request<import("../types").FinancialCheckResult>("/financial/sum-check", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ filename }),
+  });
+}
+
+export async function runCrossReference(filename: string) {
+  return request<import("../types").FinancialCheckResult>("/financial/cross-reference", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ filename }),
+  });
+}
+
+export async function runPriorYearCompare(current_file: string, prior_file: string) {
+  return request<import("../types").PriorYearResult>("/financial/prior-year-compare", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ current_file, prior_file }),
+  });
+}
+
 export async function findQuoteBbox(filename: string, page: number, quote: string) {
   return request<import("../types").CitationBbox>("/find-quote", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ filename, page, quote }),
   });
+}
+
+export async function getDisclosureChecklists() {
+  return request<{ checklists: string[] }>("/disclosure/checklists");
+}
+
+export async function runDisclosureCheck(
+  filename: string,
+  checklist_name: string | null,
+  custom_items: string[] | null,
+) {
+  return request<import("../types").DisclosureResult>("/disclosure/run", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ filename, checklist_name, custom_items }),
+  });
+}
+
+export async function getDashboardStats() {
+  return request<import("../types").DashboardStats>("/dashboard/stats");
 }

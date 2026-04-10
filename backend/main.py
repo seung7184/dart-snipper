@@ -2,6 +2,7 @@ import uuid
 import datetime
 import pdfplumber
 from pathlib import Path
+from typing import Optional
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -23,6 +24,7 @@ from services.ai_service import (
     find_quote_bbox,
 )
 from services.match_service import run_match as svc_run_match
+from services.workpaper_service import build_workpaper
 
 UPLOAD_DIR = Path(__file__).parent / "uploads"
 OUTPUT_DIR = Path(__file__).parent / "outputs"
@@ -226,6 +228,8 @@ class MatchRequest(BaseModel):
     match_column: str
     tolerance: float = 0.0
     match_type: str = "exact"
+    page: int = 1
+    page_size: int = 100
 
 
 class ExportMatchRequest(BaseModel):
@@ -246,7 +250,13 @@ def match_endpoint(req: MatchRequest):
         pdf_paths.append(p)
     try:
         return svc_run_match(
-            excel_path, pdf_paths, req.match_column, req.tolerance, req.match_type
+            excel_path,
+            pdf_paths,
+            req.match_column,
+            req.tolerance,
+            req.match_type,
+            req.page,
+            req.page_size,
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -259,6 +269,48 @@ def export_match_endpoint(req: ExportMatchRequest):
     return FileResponse(
         str(out_path),
         filename=req.output_filename or "match.xlsx",
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+
+
+class WorkpaperSnip(BaseModel):
+    filename: str
+    page: int
+    text: str
+    method: str
+
+
+class WorkpaperMatch(BaseModel):
+    row_data: dict
+    status: str
+    matched_file: Optional[str] = None
+
+
+class WorkpaperExtraction(BaseModel):
+    filename: str
+    document_type: str
+    fields: dict
+
+
+class WorkpaperRequest(BaseModel):
+    title: str = "SnapAudit Workpaper"
+    created_at: str = ""
+    snips: list[WorkpaperSnip] = []
+    matches: list[WorkpaperMatch] = []
+    extractions: list[WorkpaperExtraction] = []
+    output_filename: str = "workpaper.xlsx"
+
+
+@app.post("/api/export/workpaper")
+def export_workpaper_endpoint(req: WorkpaperRequest):
+    out_path = OUTPUT_DIR / f"workpaper_{uuid.uuid4().hex}.xlsx"
+    data = req.model_dump()
+    if not data["created_at"]:
+        data["created_at"] = datetime.datetime.utcnow().isoformat()
+    build_workpaper(data, out_path)
+    return FileResponse(
+        str(out_path),
+        filename=req.output_filename or "workpaper.xlsx",
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     )
 
@@ -288,6 +340,57 @@ def query_endpoint(req: QueryRequest):
     return result
 
 
+from services.fin_service import (
+    check_sum_consistency as svc_sum_check,
+    check_cross_references as svc_cross_ref,
+    compare_prior_year as svc_prior_year,
+)
+
+
+class SingleFileRequest(BaseModel):
+    filename: str
+
+
+class TwoFileRequest(BaseModel):
+    current_file: str
+    prior_file: str
+
+
+@app.post("/api/financial/sum-check")
+def sum_check_endpoint(req: SingleFileRequest):
+    path = UPLOAD_DIR / req.filename
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    result = svc_sum_check(path)
+    if result.get("error") == "AI_UNAVAILABLE":
+        raise HTTPException(status_code=503, detail=result)
+    return result
+
+
+@app.post("/api/financial/cross-reference")
+def cross_ref_endpoint(req: SingleFileRequest):
+    path = UPLOAD_DIR / req.filename
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    result = svc_cross_ref(path)
+    if result.get("error") == "AI_UNAVAILABLE":
+        raise HTTPException(status_code=503, detail=result)
+    return result
+
+
+@app.post("/api/financial/prior-year-compare")
+def prior_year_endpoint(req: TwoFileRequest):
+    current_path = UPLOAD_DIR / req.current_file
+    prior_path = UPLOAD_DIR / req.prior_file
+    for p in [current_path, prior_path]:
+        if not p.exists():
+            raise HTTPException(status_code=404, detail=f"File not found: {p.name}")
+    result = svc_prior_year(current_path, prior_path)
+    if result.get("error") == "AI_UNAVAILABLE":
+        raise HTTPException(status_code=503, detail=result)
+    return result
+
+
 class FindQuoteRequest(BaseModel):
     filename: str
     page: int
@@ -304,3 +407,58 @@ def find_quote_endpoint(req: FindQuoteRequest):
     if not path.exists():
         raise HTTPException(status_code=404, detail="File not found")
     return find_quote_bbox(path, req.page, req.quote)
+
+
+from services.disclosure_service import (
+    get_checklists as svc_get_checklists,
+    run_checklist as svc_run_checklist,
+    BUILT_IN_CHECKLISTS,
+)
+
+
+@app.get("/api/disclosure/checklists")
+def list_checklists():
+    return {"checklists": svc_get_checklists()}
+
+
+class DisclosureRequest(BaseModel):
+    filename: str
+    checklist_name: Optional[str] = None
+    custom_items: Optional[list[str]] = None
+
+
+@app.post("/api/disclosure/run")
+def disclosure_endpoint(req: DisclosureRequest):
+    path = UPLOAD_DIR / req.filename
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    if req.checklist_name:
+        if req.checklist_name not in BUILT_IN_CHECKLISTS:
+            raise HTTPException(status_code=400, detail="Unknown checklist")
+        items = BUILT_IN_CHECKLISTS[req.checklist_name]
+    elif req.custom_items:
+        items = req.custom_items
+    else:
+        raise HTTPException(status_code=400, detail="Provide checklist_name or custom_items")
+    result = svc_run_checklist(path, items)
+    if result.get("error") == "AI_UNAVAILABLE":
+        raise HTTPException(status_code=503, detail=result)
+    return result
+
+
+@app.get("/api/dashboard/stats")
+def dashboard_stats():
+    pdf_files = [f for f in UPLOAD_DIR.iterdir() if f.suffix.lower() == ".pdf"]
+    excel_files = [f for f in UPLOAD_DIR.iterdir() if f.suffix.lower() in {".xlsx", ".xls"}]
+    output_files = list(OUTPUT_DIR.iterdir()) if OUTPUT_DIR.exists() else []
+    total_size = sum(f.stat().st_size for f in UPLOAD_DIR.iterdir() if f.is_file())
+    return {
+        "pdf_count": len(pdf_files),
+        "excel_count": len(excel_files),
+        "output_count": len(output_files),
+        "total_size_mb": round(total_size / 1024 / 1024, 2),
+        "pdf_files": [
+            {"name": f.name, "size_mb": round(f.stat().st_size / 1024 / 1024, 2)}
+            for f in pdf_files
+        ],
+    }

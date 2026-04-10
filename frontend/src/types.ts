@@ -68,3 +68,52 @@ export interface ExcelColumnsResponse {
   columns: string[];
   preview_rows: (string | number)[][];
 }
+
+export interface FinancialCheck {
+  description: string;
+  items?: string[];
+  expected_total?: string;
+  calculated_total?: string;
+  value_a?: string;
+  value_b?: string;
+  status: "PASS" | "FAIL" | "UNCERTAIN" | "CONSISTENT" | "INCONSISTENT";
+  page_hint?: string;
+  note?: string;
+}
+
+export interface FinancialCheckResult {
+  checks: FinancialCheck[];
+  overall_status: string;
+}
+
+export interface PriorYearRow {
+  line_item: string;
+  current: string;
+  prior: string;
+  change_pct: number | null;
+  flag: boolean;
+}
+
+export interface PriorYearResult {
+  comparisons: PriorYearRow[];
+}
+
+export interface DisclosureItem {
+  item: string;
+  status: "MET" | "NOT_MET" | "PARTIAL" | "UNCLEAR";
+  evidence: string;
+  page_hint: string;
+}
+
+export interface DisclosureResult {
+  results: DisclosureItem[];
+  summary: { met: number; not_met: number; partial: number; unclear: number };
+}
+
+export interface DashboardStats {
+  pdf_count: number;
+  excel_count: number;
+  output_count: number;
+  total_size_mb: number;
+  pdf_files: Array<{ name: string; size_mb: number }>;
+}
