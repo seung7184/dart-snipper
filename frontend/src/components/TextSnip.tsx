@@ -145,60 +145,68 @@ export default function TextSnip({ selectedFiles }: TextSnipProps) {
   }
 
   if (!currentFile) {
-    return <p className="text-gray-400 text-sm">Select a PDF file from the sidebar.</p>;
+    return (
+      <div className="flex flex-col items-center justify-center h-full gap-3 text-[var(--text-muted)]">
+        <span className="text-4xl opacity-30">📄</span>
+        <span className="text-sm">Select a PDF from the sidebar</span>
+      </div>
+    );
   }
 
   return (
-    <div className="flex gap-6 h-full">
+    <div className="flex gap-4 h-full">
       {/* PDF Viewer */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        <div className="flex items-center gap-3 mb-3">
-          <button
-            onClick={() => setPageNum((p) => Math.max(1, p - 1))}
-            disabled={pageNum <= 1}
-            className="px-3 py-1 text-sm bg-gray-100 rounded disabled:opacity-40"
-          >
-            ← Prev
-          </button>
-          <span className="text-sm text-gray-600">
-            Page {pageNum} / {totalPages}
-          </span>
-          <button
-            onClick={() => setPageNum((p) => Math.min(totalPages, p + 1))}
-            disabled={pageNum >= totalPages}
-            className="px-3 py-1 text-sm bg-gray-100 rounded disabled:opacity-40"
-          >
-            Next →
-          </button>
-        </div>
-        <div className="overflow-auto border border-gray-200 rounded">
-          <div
-            ref={overlayRef}
-            className="relative inline-block select-none cursor-crosshair"
-            onMouseDown={onMouseDown}
-            onMouseMove={onMouseMove}
-            onMouseUp={(e) => void onMouseUp(e)}
-          >
-            <canvas ref={canvasRef} className="block" />
-            {rect && (
-              <div
-                className="absolute border-2 border-blue-500 border-dashed bg-blue-500/10 pointer-events-none"
-                style={{
-                  left: `${rect.x * 100}%`,
-                  top: `${rect.y * 100}%`,
-                  width: `${rect.w * 100}%`,
-                  height: `${rect.h * 100}%`,
-                }}
-              />
-            )}
+        <div className="bg-[var(--bg-card)] border border-[var(--border)] rounded-lg overflow-hidden flex flex-col flex-1">
+          {/* Page nav bar */}
+          <div className="bg-[var(--bg-elevated)] border-b border-[var(--border)] px-3 py-2 flex items-center gap-2">
+            <button
+              onClick={() => setPageNum((p) => Math.max(1, p - 1))}
+              disabled={pageNum <= 1}
+              className="text-xs px-3 py-1 border border-[var(--border)] rounded text-[var(--text-secondary)] bg-[var(--bg-card)] hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-30 transition-all"
+            >
+              ← Prev
+            </button>
+            <span className="text-xs text-[var(--text-muted)] mx-auto">
+              Page {pageNum} / {totalPages}
+            </span>
+            <button
+              onClick={() => setPageNum((p) => Math.min(totalPages, p + 1))}
+              disabled={pageNum >= totalPages}
+              className="text-xs px-3 py-1 border border-[var(--border)] rounded text-[var(--text-secondary)] bg-[var(--bg-card)] hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-30 transition-all"
+            >
+              Next →
+            </button>
+          </div>
+          <div className="overflow-auto flex-1">
+            <div
+              ref={overlayRef}
+              className="relative inline-block select-none cursor-crosshair"
+              onMouseDown={onMouseDown}
+              onMouseMove={onMouseMove}
+              onMouseUp={(e) => void onMouseUp(e)}
+            >
+              <canvas ref={canvasRef} className="block" />
+              {rect && (
+                <div
+                  className="absolute border-2 border-[var(--accent)] border-dashed bg-[var(--accent-subtle)] pointer-events-none"
+                  style={{
+                    left: `${rect.x * 100}%`,
+                    top: `${rect.y * 100}%`,
+                    width: `${rect.w * 100}%`,
+                    height: `${rect.h * 100}%`,
+                  }}
+                />
+              )}
+            </div>
           </div>
         </div>
       </div>
 
       {/* Results panel */}
-      <div className="w-80 flex flex-col gap-3 overflow-y-auto">
+      <div className="w-72 flex flex-col gap-2 overflow-y-auto">
         {error && (
-          <div className="bg-red-50 text-red-700 text-sm p-3 rounded border border-red-200">
+          <div className="bg-[var(--danger-subtle)] text-[var(--danger)] text-sm p-3 rounded border border-[var(--danger)]/30">
             {error}
             <button
               className="ml-2 underline text-xs"
@@ -208,33 +216,45 @@ export default function TextSnip({ selectedFiles }: TextSnipProps) {
             </button>
           </div>
         )}
+
+        {/* Header row */}
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-[10px] uppercase tracking-widest text-[var(--text-muted)] font-semibold">Extracted Text</span>
+          {snips.length > 0 && (
+            <button
+              onClick={() => setSnips([])}
+              className="text-[10px] text-[var(--text-muted)] hover:text-[var(--danger)] underline cursor-pointer"
+            >
+              Clear all
+            </button>
+          )}
+        </div>
+
         {loading && (
-          <div className="text-sm text-blue-600 animate-pulse">Extracting text...</div>
+          <div className="flex items-center gap-1 px-1 py-2">
+            <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+            <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+            <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+          </div>
         )}
-        {snips.length > 0 && (
-          <button
-            onClick={() => setSnips([])}
-            className="text-xs text-gray-400 underline self-end"
-          >
-            Clear all
-          </button>
-        )}
+
         {snips.map((s) => (
-          <div key={s.id} className="border border-gray-200 rounded p-3 text-sm">
+          <div key={s.id} className="bg-[var(--bg-card)] border border-[var(--border)] rounded-lg p-3">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-xs text-gray-400">Page {s.page_number}</span>
+              <span className="text-[10px] text-[var(--text-muted)]">Page {s.page_number}</span>
               <span
-                className={`text-xs px-2 py-0.5 rounded ${
+                className={`text-[10px] px-2 py-0.5 rounded font-medium ${
                   s.method === "ocr"
-                    ? "bg-orange-100 text-orange-700"
-                    : "bg-blue-100 text-blue-700"
+                    ? "bg-[var(--warning-subtle)] text-[var(--warning)]"
+                    : "bg-[var(--accent-subtle)] text-[var(--accent)]"
                 }`}
               >
                 {s.method === "ocr" ? "OCR" : "PDF Text"}
               </span>
             </div>
+            <div className="border-t border-[var(--border-subtle)] my-2" />
             <textarea
-              className="w-full text-xs text-gray-700 border-none resize-none outline-none"
+              className="bg-transparent text-xs text-[var(--text-primary)] resize-none w-full outline-none leading-relaxed"
               rows={4}
               value={s.text}
               onChange={(e) =>
@@ -247,15 +267,16 @@ export default function TextSnip({ selectedFiles }: TextSnipProps) {
             />
             <button
               onClick={() => void navigator.clipboard.writeText(s.text)}
-              className="text-xs text-blue-500 underline mt-1"
+              className="text-[10px] text-[var(--accent)] hover:underline cursor-pointer mt-1"
             >
               Copy
             </button>
           </div>
         ))}
+
         {snips.length === 0 && !loading && (
-          <p className="text-gray-400 text-xs">
-            Draw a rectangle on the PDF to extract text.
+          <p className="text-[var(--text-muted)] text-xs text-center py-8">
+            Draw a rectangle on the PDF↑
           </p>
         )}
       </div>

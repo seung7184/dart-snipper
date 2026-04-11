@@ -31,15 +31,15 @@ export default function App() {
       <Sidebar selectedFiles={selectedFiles} onSelectionChange={setSelectedFiles} />
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Tab bar */}
-        <div className="border-b border-gray-200 px-4 flex gap-0 bg-white overflow-x-auto">
+        <div className="bg-[var(--bg-card)] border-b border-[var(--border)] px-4 flex gap-0 overflow-x-auto">
           {TABS.map((t) => (
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id)}
-              className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+              className={`px-4 py-2.5 text-sm font-medium rounded-md mx-0.5 transition-all duration-150 whitespace-nowrap border-b-0 ${
                 activeTab === t.id
-                  ? "border-blue-500 text-blue-600"
-                  : "border-transparent text-gray-500 hover:text-gray-700"
+                  ? "bg-[var(--accent-subtle)] text-[var(--accent)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
               }`}
             >
               {t.label}
@@ -47,7 +47,7 @@ export default function App() {
           ))}
         </div>
         {/* Tab content */}
-        <div className="flex-1 overflow-auto bg-white p-6">
+        <div className="flex-1 overflow-auto bg-[var(--bg-base)] p-6">
           {activeTab === "dashboard" && <Dashboard />}
           {activeTab === "text" && <TextSnip selectedFiles={selectedFiles} />}
           {activeTab === "table" && <TableSnip selectedFiles={selectedFiles} />}

@@ -11,13 +11,13 @@ type ChecklistMode = "builtin" | "custom";
 function statusBadge(status: DisclosureItem["status"]) {
   switch (status) {
     case "MET":
-      return "bg-green-100 text-green-700";
+      return "bg-[var(--success-subtle)] text-[var(--success)]";
     case "NOT_MET":
-      return "bg-red-100 text-red-700";
+      return "bg-[var(--danger-subtle)] text-[var(--danger)]";
     case "PARTIAL":
-      return "bg-yellow-100 text-yellow-700";
+      return "bg-[var(--warning-subtle)] text-[var(--warning)]";
     case "UNCLEAR":
-      return "bg-gray-100 text-gray-600";
+      return "bg-[var(--bg-elevated)] text-[var(--text-muted)]";
   }
 }
 
@@ -110,15 +110,15 @@ export default function DisclosureAgent({ selectedFiles }: DisclosureAgentProps)
 
   return (
     <div className="space-y-5">
-      <h2 className="text-lg font-semibold text-gray-800">Disclosure Agent</h2>
+      <h2 className="text-lg font-semibold text-[var(--text-primary)]">Disclosure Agent</h2>
 
       {/* Controls */}
-      <div className="border rounded p-4 space-y-3">
+      <div className="bg-[var(--bg-card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
         {/* File selector */}
         <div className="flex gap-2 items-center">
-          <label className="text-sm text-gray-600 shrink-0">PDF File:</label>
+          <label className="text-xs text-[var(--text-secondary)] shrink-0">PDF File:</label>
           <select
-            className="flex-1 border rounded px-3 py-1.5 text-sm"
+            className="flex-1 bg-[var(--bg-elevated)] border border-[var(--border)] rounded-md px-3 py-1.5 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--accent)] transition-colors"
             value={filename}
             onChange={(e) => setFilename(e.target.value)}
           >
@@ -132,23 +132,23 @@ export default function DisclosureAgent({ selectedFiles }: DisclosureAgentProps)
         </div>
 
         {/* Mode toggle */}
-        <div className="flex gap-2">
+        <div className="flex gap-1 bg-[var(--bg-elevated)] p-1 rounded-lg w-fit">
           <button
             onClick={() => setMode("builtin")}
-            className={`px-3 py-1.5 text-sm rounded border ${
+            className={`text-xs px-4 py-1.5 rounded-md transition-colors ${
               mode === "builtin"
-                ? "bg-blue-500 text-white border-blue-500"
-                : "text-gray-600 border-gray-300 hover:bg-gray-50"
+                ? "bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--accent)] font-medium"
+                : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
             }`}
           >
             Built-in Checklist
           </button>
           <button
             onClick={() => setMode("custom")}
-            className={`px-3 py-1.5 text-sm rounded border ${
+            className={`text-xs px-4 py-1.5 rounded-md transition-colors ${
               mode === "custom"
-                ? "bg-blue-500 text-white border-blue-500"
-                : "text-gray-600 border-gray-300 hover:bg-gray-50"
+                ? "bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--accent)] font-medium"
+                : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
             }`}
           >
             Custom Checklist
@@ -158,7 +158,7 @@ export default function DisclosureAgent({ selectedFiles }: DisclosureAgentProps)
         {/* Checklist input */}
         {mode === "builtin" ? (
           <select
-            className="w-full border rounded px-3 py-1.5 text-sm"
+            className="w-full bg-[var(--bg-elevated)] border border-[var(--border)] rounded-md px-3 py-1.5 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--accent)] transition-colors"
             value={selectedChecklist}
             onChange={(e) => setSelectedChecklist(e.target.value)}
           >
@@ -170,7 +170,7 @@ export default function DisclosureAgent({ selectedFiles }: DisclosureAgentProps)
           </select>
         ) : (
           <textarea
-            className="w-full border rounded px-3 py-2 text-sm resize-none"
+            className="w-full bg-[var(--bg-elevated)] border border-[var(--border)] rounded-md px-3 py-2 text-xs text-[var(--text-primary)] resize-none outline-none focus:border-[var(--accent)] transition-colors placeholder:text-[var(--text-muted)]"
             rows={6}
             placeholder="Enter one requirement per line…"
             value={customText}
@@ -185,7 +185,7 @@ export default function DisclosureAgent({ selectedFiles }: DisclosureAgentProps)
             loading ||
             (mode === "builtin" ? !selectedChecklist : !customText.trim())
           }
-          className="px-4 py-2 text-sm bg-blue-500 text-white rounded disabled:opacity-40"
+          className="bg-[var(--accent)] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[var(--accent-hover)] disabled:opacity-40 transition-colors font-medium"
         >
           {loading ? "Running…" : "Run Disclosure Check"}
         </button>
@@ -193,75 +193,77 @@ export default function DisclosureAgent({ selectedFiles }: DisclosureAgentProps)
 
       {/* Error */}
       {error && (
-        <div className="bg-red-50 text-red-700 text-sm p-3 rounded border border-red-200 flex justify-between">
+        <div className="bg-[var(--danger-subtle)] text-[var(--danger)] text-sm p-3 rounded border border-[var(--danger)]/30 flex justify-between">
           <span>{error}</span>
-          <button className="underline text-xs ml-2" onClick={() => setError(null)}>
-            dismiss
-          </button>
+          <button className="underline text-xs ml-2" onClick={() => setError(null)}>dismiss</button>
         </div>
       )}
 
       {/* Loading */}
       {loading && (
-        <p className="text-sm text-gray-400 animate-pulse">Checking disclosure requirements…</p>
+        <div className="flex items-center gap-1">
+          <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+          <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+          <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+        </div>
       )}
 
       {/* Results */}
       {result && !loading && (
         <div className="space-y-3">
           {/* Summary bar */}
-          <div className="space-y-1">
-            <div className="flex items-center justify-between text-sm text-gray-700">
-              <span className="font-medium">
+          <div className="bg-[var(--bg-card)] border border-[var(--border)] rounded-lg p-4 mb-3">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-semibold text-[var(--text-primary)]">
                 {metCount}/{total} requirements met
               </span>
               <button
                 onClick={handleExportCsv}
-                className="text-xs px-3 py-1 border rounded text-blue-600 border-blue-300 hover:bg-blue-50"
+                className="bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text-secondary)] text-xs px-3 py-1.5 rounded-md hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all"
               >
                 Export CSV
               </button>
             </div>
-            <div className="h-3 rounded bg-gray-200 overflow-hidden flex">
+            <div className="h-2 bg-[var(--bg-elevated)] rounded-full overflow-hidden flex">
               {total > 0 && (
                 <>
                   <div
-                    className="bg-green-500 h-full"
+                    className="bg-[var(--success)] h-full"
                     style={{ width: `${(result.summary.met / total) * 100}%` }}
                   />
                   <div
-                    className="bg-yellow-400 h-full"
+                    className="bg-[var(--warning)] h-full"
                     style={{ width: `${(result.summary.partial / total) * 100}%` }}
                   />
                   <div
-                    className="bg-red-500 h-full"
+                    className="bg-[var(--danger)] h-full"
                     style={{ width: `${(result.summary.not_met / total) * 100}%` }}
                   />
                   <div
-                    className="bg-gray-300 h-full"
+                    className="bg-[var(--text-muted)] h-full"
                     style={{ width: `${(result.summary.unclear / total) * 100}%` }}
                   />
                 </>
               )}
             </div>
-            <div className="flex gap-4 text-xs text-gray-500">
-              <span className="text-green-600">Met: {result.summary.met}</span>
-              <span className="text-yellow-600">Partial: {result.summary.partial}</span>
-              <span className="text-red-600">Not Met: {result.summary.not_met}</span>
-              <span className="text-gray-500">Unclear: {result.summary.unclear}</span>
+            <div className="flex gap-4 text-xs mt-2">
+              <span className="text-[var(--success)]">Met: {result.summary.met}</span>
+              <span className="text-[var(--warning)]">Partial: {result.summary.partial}</span>
+              <span className="text-[var(--danger)]">Not Met: {result.summary.not_met}</span>
+              <span className="text-[var(--text-muted)]">Unclear: {result.summary.unclear}</span>
             </div>
           </div>
 
           {/* Table */}
           <div className="overflow-x-auto">
-            <table className="w-full text-xs border-collapse">
+            <table className="w-full text-xs border-collapse border border-[var(--border)] rounded-lg overflow-hidden">
               <thead>
-                <tr className="bg-gray-50 text-gray-600">
-                  <th className="border px-2 py-2 text-left w-8">#</th>
-                  <th className="border px-3 py-2 text-left">Requirement</th>
-                  <th className="border px-3 py-2 text-center w-24">Status</th>
-                  <th className="border px-3 py-2 text-left">Evidence</th>
-                  <th className="border px-3 py-2 text-left w-28">Location</th>
+                <tr className="bg-[var(--bg-elevated)]">
+                  <th className="border-b border-[var(--border)] px-2 py-2 text-left text-[var(--text-muted)] text-[10px] uppercase tracking-widest w-8">#</th>
+                  <th className="border-b border-[var(--border)] px-3 py-2 text-left text-[var(--text-muted)] text-[10px] uppercase tracking-widest">Requirement</th>
+                  <th className="border-b border-[var(--border)] px-3 py-2 text-center text-[var(--text-muted)] text-[10px] uppercase tracking-widest w-24">Status</th>
+                  <th className="border-b border-[var(--border)] px-3 py-2 text-left text-[var(--text-muted)] text-[10px] uppercase tracking-widest">Evidence</th>
+                  <th className="border-b border-[var(--border)] px-3 py-2 text-left text-[var(--text-muted)] text-[10px] uppercase tracking-widest w-28">Location</th>
                 </tr>
               </thead>
               <tbody>
@@ -270,26 +272,26 @@ export default function DisclosureAgent({ selectedFiles }: DisclosureAgentProps)
                   const evidence = item.evidence || "";
                   const truncated = evidence.length > 80 ? evidence.slice(0, 80) + "…" : evidence;
                   return (
-                    <tr key={i} className="hover:bg-gray-50 align-top">
-                      <td className="border px-2 py-2 text-gray-400">{i + 1}</td>
-                      <td className="border px-3 py-2 text-gray-800">{item.item}</td>
-                      <td className="border px-3 py-2 text-center">
-                        <span className={`px-1.5 py-0.5 rounded font-medium ${statusBadge(item.status)}`}>
+                    <tr key={i} className="align-top hover:bg-[var(--bg-elevated)] transition-colors">
+                      <td className="border-b border-[var(--border-subtle)] px-2 py-2 text-[var(--text-muted)]">{i + 1}</td>
+                      <td className="border-b border-[var(--border-subtle)] px-3 py-2 text-[var(--text-primary)]">{item.item}</td>
+                      <td className="border-b border-[var(--border-subtle)] px-3 py-2 text-center">
+                        <span className={`text-[10px] px-2 py-0.5 rounded font-medium whitespace-nowrap ${statusBadge(item.status)}`}>
                           {item.status}
                         </span>
                       </td>
-                      <td className="border px-3 py-2 text-gray-600">
+                      <td className="border-b border-[var(--border-subtle)] px-3 py-2 text-xs text-[var(--text-secondary)]">
                         {expanded ? evidence : truncated}
                         {evidence.length > 80 && (
                           <button
                             onClick={() => toggleExpand(i)}
-                            className="ml-1 text-blue-500 hover:underline"
+                            className="ml-1 text-[var(--accent)] text-[10px] underline cursor-pointer hover:no-underline"
                           >
                             {expanded ? "Show less" : "Show more"}
                           </button>
                         )}
                       </td>
-                      <td className="border px-3 py-2 text-gray-400">{item.page_hint}</td>
+                      <td className="border-b border-[var(--border-subtle)] px-3 py-2 text-[var(--text-muted)]">{item.page_hint}</td>
                     </tr>
                   );
                 })}

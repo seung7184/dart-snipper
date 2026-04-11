@@ -44,9 +44,9 @@ const SUGGESTED = [
 ];
 
 function confidenceBadge(c: string) {
-  if (c === "high") return "bg-green-100 text-green-700";
-  if (c === "medium") return "bg-yellow-100 text-yellow-700";
-  return "bg-red-100 text-red-700";
+  if (c === "high") return "bg-[var(--success-subtle)] text-[var(--success)]";
+  if (c === "medium") return "bg-[var(--warning-subtle)] text-[var(--warning)]";
+  return "bg-[var(--danger-subtle)] text-[var(--danger)]";
 }
 
 interface CitationViewerProps {
@@ -109,49 +109,61 @@ function CitationViewer({ file, page, quote, onClose }: CitationViewerProps) {
   }, [pdfDoc, currentPage, file, page, quote]);
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center overflow-y-auto">
-      <div className="bg-white rounded p-4 max-w-3xl w-full mx-4 mt-16 relative">
-        <button
-          onClick={onClose}
-          className="absolute top-3 right-3 text-sm text-gray-500 hover:text-gray-800 border rounded px-2 py-0.5"
-        >
-          Close
-        </button>
-        <h3 className="text-sm font-medium text-gray-700 mb-3">
-          {file} — Source: Page {page}
-        </h3>
-        <div className="flex items-center gap-3 mb-3">
-          <button
-            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-            disabled={currentPage <= 1}
-            className="px-3 py-1 text-sm bg-gray-100 rounded disabled:opacity-40"
-          >
-            ← Prev
-          </button>
-          <span className="text-sm text-gray-600">
-            Page {currentPage} / {totalPages || "?"}
-          </span>
-          <button
-            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-            disabled={currentPage >= totalPages}
-            className="px-3 py-1 text-sm bg-gray-100 rounded disabled:opacity-40"
-          >
-            Next →
-          </button>
+    <div className="fixed inset-0 bg-black/75 z-50 flex items-start justify-center pt-12 backdrop-blur-sm">
+      <div className="bg-[var(--bg-card)] border border-[var(--border)] rounded-xl w-full max-w-4xl overflow-hidden shadow-2xl mx-4">
+        {/* Modal header */}
+        <div className="bg-[var(--bg-elevated)] border-b border-[var(--border)] px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center">
+            <span className="text-sm font-medium text-[var(--text-primary)]">{file}</span>
+            <span className="bg-[var(--bg-card)] border border-[var(--border)] text-[10px] text-[var(--text-muted)] px-2 py-0.5 rounded ml-2">
+              Page {page}
+            </span>
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              disabled={currentPage <= 1}
+              className="text-xs px-3 py-1 border border-[var(--border)] rounded text-[var(--text-secondary)] bg-[var(--bg-card)] hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-30 transition-all"
+            >
+              ← Prev
+            </button>
+            <span className="text-xs text-[var(--text-muted)]">
+              {currentPage} / {totalPages || "?"}
+            </span>
+            <button
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              disabled={currentPage >= totalPages}
+              className="text-xs px-3 py-1 border border-[var(--border)] rounded text-[var(--text-secondary)] bg-[var(--bg-card)] hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-30 transition-all"
+            >
+              Next →
+            </button>
+            <button
+              onClick={onClose}
+              className="w-7 h-7 rounded-md flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all text-lg"
+            >
+              ×
+            </button>
+          </div>
         </div>
-        {loadingPdf && (
-          <div className="text-sm text-gray-500 animate-pulse">Loading PDF...</div>
-        )}
-        {loadErr && (
-          <div className="text-sm text-red-600">{loadErr}</div>
-        )}
-        {!loadingPdf && !loadErr && (
-          <div className="overflow-auto border border-gray-200 rounded">
+
+        {/* Canvas area */}
+        <div className="bg-[var(--bg-base)] p-4 overflow-auto max-h-[70vh]">
+          {loadingPdf && (
+            <div className="flex items-center gap-1 justify-center py-8">
+              <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+              <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+              <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+            </div>
+          )}
+          {loadErr && (
+            <div className="text-sm text-[var(--danger)]">{loadErr}</div>
+          )}
+          {!loadingPdf && !loadErr && (
             <div className="relative inline-block">
               <canvas ref={canvasRef} className="block" />
               {bbox?.found && bbox.bbox && currentPage === page && (
                 <div
-                  className="absolute bg-yellow-400/40 border-2 border-yellow-500 pointer-events-none"
+                  className="absolute border-2 border-yellow-400 bg-yellow-400/20 pointer-events-none"
                   style={{
                     left: `${bbox.bbox.x0 * 100}%`,
                     top: `${bbox.bbox.y0 * 100}%`,
@@ -161,13 +173,13 @@ function CitationViewer({ file, page, quote, onClose }: CitationViewerProps) {
                 />
               )}
             </div>
-          </div>
-        )}
-        {bbox && !bbox.found && currentPage === page && (
-          <p className="text-xs text-gray-400 mt-2">
-            Source location could not be pinpointed on this page.
-          </p>
-        )}
+          )}
+          {bbox && !bbox.found && currentPage === page && (
+            <p className="text-[var(--text-muted)] text-xs text-center mt-2">
+              Source location could not be pinpointed on this page.
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -181,6 +193,7 @@ export default function DocuMine({ selectedFiles }: DocuMineProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedPdfs, setSelectedPdfs] = useState<Set<string>>(new Set());
+  const [inputFocused, setInputFocused] = useState(false);
   const [activeCitation, setActiveCitation] = useState<{
     file: string;
     page: number;
@@ -236,7 +249,7 @@ export default function DocuMine({ selectedFiles }: DocuMineProps) {
       )}
 
       {error && (
-        <div className="bg-red-50 text-red-700 text-sm p-3 rounded border border-red-200">
+        <div className="bg-[var(--danger-subtle)] text-[var(--danger)] text-sm p-3 rounded border border-[var(--danger)]/30">
           {error}
           <button
             className="ml-2 underline text-xs"
@@ -248,21 +261,22 @@ export default function DocuMine({ selectedFiles }: DocuMineProps) {
       )}
 
       {/* File selector */}
-      <div className="border rounded p-3 shrink-0">
-        <p className="text-xs font-medium text-gray-500 mb-2">Documents to query</p>
+      <div className="bg-[var(--bg-card)] border border-[var(--border)] rounded-lg p-3 shrink-0">
+        <p className="text-[10px] uppercase tracking-widest text-[var(--text-muted)] font-semibold mb-2">Documents to query</p>
         <div className="flex flex-wrap gap-3">
           {pdfFiles.map((f) => (
-            <label key={f} className="flex items-center gap-1.5 text-sm cursor-pointer">
+            <label key={f} className="flex items-center gap-1.5 cursor-pointer">
               <input
                 type="checkbox"
                 checked={selectedPdfs.has(f)}
                 onChange={() => togglePdf(f)}
+                className="accent-[var(--accent)]"
               />
-              {f}
+              <span className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">{f}</span>
             </label>
           ))}
           {pdfFiles.length === 0 && (
-            <p className="text-xs text-gray-400">No PDFs selected in sidebar</p>
+            <p className="text-xs text-[var(--text-muted)]">No PDFs selected in sidebar</p>
           )}
         </div>
       </div>
@@ -271,14 +285,14 @@ export default function DocuMine({ selectedFiles }: DocuMineProps) {
       <div className="flex-1 overflow-y-auto space-y-4 min-h-0">
         {history.length === 0 && !loading && (
           <div>
-            <p className="text-sm text-gray-400 mb-3">Suggested questions:</p>
+            <p className="text-sm text-[var(--text-muted)] mb-3">Suggested questions:</p>
             <div className="flex flex-wrap gap-2">
               {SUGGESTED.map((s) => (
                 <button
                   key={s}
                   onClick={() => void handleAsk(s)}
                   disabled={selectedPdfs.size === 0}
-                  className="text-sm px-3 py-1.5 bg-gray-100 text-gray-700 rounded hover:bg-blue-50 hover:text-blue-600 disabled:opacity-40"
+                  className="bg-[var(--bg-card)] border border-[var(--border)] text-[var(--text-secondary)] text-xs px-3 py-1.5 rounded-lg hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-30 transition-all"
                 >
                   {s}
                 </button>
@@ -291,20 +305,20 @@ export default function DocuMine({ selectedFiles }: DocuMineProps) {
           <div key={entry.id} className="space-y-2">
             {/* Question bubble */}
             <div className="flex justify-end">
-              <div className="bg-blue-500 text-white text-sm px-4 py-2 rounded max-w-md">
+              <div className="bg-[var(--accent)] text-white text-sm px-4 py-2.5 rounded-2xl rounded-tr-sm max-w-sm ml-auto shadow-lg">
                 {entry.question}
               </div>
             </div>
             {/* Answer bubble */}
             <div className="flex justify-start">
-              <div className="border border-gray-200 rounded p-4 max-w-2xl text-sm space-y-3">
-                <p className="font-semibold text-gray-800">{entry.response.answer}</p>
+              <div className="bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl rounded-tl-sm p-4 max-w-2xl space-y-3">
+                <p className="font-medium text-[var(--text-primary)] text-sm leading-relaxed">{entry.response.answer}</p>
                 {entry.response.source_quote &&
                   entry.response.source_quote !== "N/A" && (
-                    <blockquote className="bg-yellow-50 border-l-4 border-yellow-400 pl-3 py-1 text-xs text-gray-600 italic">
+                    <blockquote className="bg-[var(--bg-elevated)] border-l-2 border-[var(--warning)] pl-3 py-2 rounded-r-md text-xs text-[var(--text-secondary)] italic mt-2">
                       {entry.response.source_quote}
                       {entry.response.source_file && (
-                        <span className="block mt-1 not-italic text-gray-500">
+                        <span className="block mt-1 not-italic text-[var(--text-muted)] text-[10px]">
                           {entry.response.source_file}
                           {entry.response.source_page
                             ? `, Page ${entry.response.source_page}`
@@ -315,7 +329,7 @@ export default function DocuMine({ selectedFiles }: DocuMineProps) {
                   )}
                 <div className="flex items-center gap-2 flex-wrap">
                   <span
-                    className={`text-xs px-2 py-0.5 rounded ${confidenceBadge(entry.response.confidence)}`}
+                    className={`text-[10px] px-2 py-0.5 rounded font-medium ${confidenceBadge(entry.response.confidence)}`}
                   >
                     {entry.response.confidence}
                   </span>
@@ -328,27 +342,27 @@ export default function DocuMine({ selectedFiles }: DocuMineProps) {
                           quote: entry.response.source_quote,
                         })
                       }
-                      className="text-xs px-2 py-0.5 rounded border border-blue-300 text-blue-600 hover:bg-blue-50"
+                      className="text-xs px-2 py-0.5 rounded border border-[var(--border)] text-[var(--accent)] hover:bg-[var(--accent-subtle)] transition-all"
                     >
                       View in PDF
                     </button>
                   )}
                   <button
                     onClick={() => setApproval(entry.id, "approved")}
-                    className={`text-xs px-2 py-0.5 rounded border ${
+                    className={`text-xs px-2 py-0.5 rounded border transition-all ${
                       entry.approval === "approved"
-                        ? "bg-green-500 text-white border-green-500"
-                        : "border-gray-300 text-gray-500 hover:border-green-400"
+                        ? "bg-[var(--success)] text-white border-[var(--success)]"
+                        : "border-[var(--border)] text-[var(--text-muted)] hover:border-current"
                     }`}
                   >
                     Approve
                   </button>
                   <button
                     onClick={() => setApproval(entry.id, "rejected")}
-                    className={`text-xs px-2 py-0.5 rounded border ${
+                    className={`text-xs px-2 py-0.5 rounded border transition-all ${
                       entry.approval === "rejected"
-                        ? "bg-red-500 text-white border-red-500"
-                        : "border-gray-300 text-gray-500 hover:border-red-400"
+                        ? "bg-[var(--danger)] text-white border-[var(--danger)]"
+                        : "border-[var(--border)] text-[var(--text-muted)] hover:border-current"
                     }`}
                   >
                     Reject
@@ -361,17 +375,23 @@ export default function DocuMine({ selectedFiles }: DocuMineProps) {
 
         {loading && (
           <div className="flex justify-start">
-            <div className="border border-gray-200 rounded px-4 py-3 text-sm text-gray-500 animate-pulse">
-              Analyzing documents...
+            <div className="bg-[var(--bg-card)] border border-[var(--border)] rounded-2xl rounded-tl-sm">
+              <div className="flex items-center gap-1 px-4 py-3">
+                <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+                <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+                <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+              </div>
             </div>
           </div>
         )}
       </div>
 
-      {/* Input row */}
-      <div className="flex gap-2 border-t pt-3 shrink-0">
+      {/* Input bar */}
+      <div className="flex gap-2 border-t border-[var(--border)] pt-3 shrink-0">
         <input
-          className="flex-1 border rounded px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-blue-500"
+          className={`bg-[var(--bg-elevated)] border rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] w-full outline-none transition-colors placeholder:text-[var(--text-muted)] ${
+            inputFocused ? "border-[var(--accent)]" : "border-[var(--border)]"
+          }`}
           placeholder={
             selectedPdfs.size === 0
               ? "Select documents above first\u2026"
@@ -380,6 +400,8 @@ export default function DocuMine({ selectedFiles }: DocuMineProps) {
           value={question}
           disabled={selectedPdfs.size === 0 || loading}
           onChange={(e) => setQuestion(e.target.value)}
+          onFocus={() => setInputFocused(true)}
+          onBlur={() => setInputFocused(false)}
           onKeyDown={(e) => {
             if (e.key === "Enter") void handleAsk(question);
           }}
@@ -387,14 +409,14 @@ export default function DocuMine({ selectedFiles }: DocuMineProps) {
         <button
           onClick={() => void handleAsk(question)}
           disabled={!question.trim() || selectedPdfs.size === 0 || loading}
-          className="px-4 py-2 bg-blue-500 text-white text-sm rounded disabled:opacity-40"
+          className="bg-[var(--accent)] text-white text-sm px-4 py-2 rounded-lg hover:bg-[var(--accent-hover)] disabled:opacity-40 transition-colors font-medium"
         >
           Ask
         </button>
         {history.length > 0 && (
           <button
             onClick={() => setHistory([])}
-            className="px-3 py-2 text-xs text-gray-400 border rounded hover:bg-gray-50"
+            className="border border-[var(--border)] text-[var(--text-muted)] text-xs px-3 py-2 rounded-lg hover:border-[var(--danger)] hover:text-[var(--danger)] transition-all"
           >
             Clear
           </button>

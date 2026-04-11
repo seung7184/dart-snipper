@@ -13,25 +13,38 @@ interface FinancialVerifyProps {
 function statusBadge(status: FinancialCheck["status"]) {
   switch (status) {
     case "PASS":
-      return "bg-green-100 text-green-700";
+      return "bg-[var(--success-subtle)] text-[var(--success)] border-[var(--success)]";
     case "FAIL":
-      return "bg-red-100 text-red-700";
+      return "bg-[var(--danger-subtle)] text-[var(--danger)] border-[var(--danger)]";
     case "UNCERTAIN":
-      return "bg-yellow-100 text-yellow-700";
+      return "bg-[var(--warning-subtle)] text-[var(--warning)] border-[var(--warning)]";
     case "CONSISTENT":
-      return "bg-green-100 text-green-700";
+      return "bg-[var(--success-subtle)] text-[var(--success)] border-[var(--success)]";
     case "INCONSISTENT":
-      return "bg-red-100 text-red-700";
+      return "bg-[var(--danger-subtle)] text-[var(--danger)] border-[var(--danger)]";
     default:
-      return "bg-gray-100 text-gray-600";
+      return "bg-[var(--bg-elevated)] text-[var(--text-muted)] border-[var(--border)]";
+  }
+}
+
+function checkRowBg(status: FinancialCheck["status"]) {
+  switch (status) {
+    case "PASS":
+    case "CONSISTENT":
+      return "bg-[var(--success-subtle)] border-[var(--success)]";
+    case "FAIL":
+    case "INCONSISTENT":
+      return "bg-[var(--danger-subtle)] border-[var(--danger)]";
+    default:
+      return "bg-[var(--warning-subtle)] border-[var(--warning)]";
   }
 }
 
 function overallStatusColor(s: string) {
   const u = s.toUpperCase();
-  if (u === "PASS" || u === "CONSISTENT") return "text-green-600";
-  if (u === "FAIL" || u === "INCONSISTENT") return "text-red-600";
-  return "text-yellow-600";
+  if (u === "PASS" || u === "CONSISTENT") return "text-[var(--success)]";
+  if (u === "FAIL" || u === "INCONSISTENT") return "text-[var(--danger)]";
+  return "text-[var(--warning)]";
 }
 
 export default function FinancialVerify({ selectedFiles }: FinancialVerifyProps) {
@@ -102,16 +115,17 @@ export default function FinancialVerify({ selectedFiles }: FinancialVerifyProps)
 
   return (
     <div className="space-y-6">
-      <h2 className="text-lg font-semibold text-gray-800">Financial Statement Verification</h2>
+      <h2 className="text-lg font-semibold text-[var(--text-primary)]">Financial Statement Verification</h2>
 
-      {/* Top row: Sum Checks + Cross References (shared file selector) */}
+      {/* Top row: Sum Checks + Cross References */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* Sum Checks */}
-        <div className="border rounded p-4 space-y-3">
-          <h3 className="font-medium text-gray-700">Sum Checks</h3>
+        <div className="bg-[var(--bg-card)] border border-[var(--border)] rounded-lg p-5">
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">Sum Checks</h3>
+          <p className="text-xs text-[var(--text-muted)] mt-0.5 mb-4">Verify column and row totals add up correctly</p>
           <div className="flex gap-2">
             <select
-              className="flex-1 border rounded px-3 py-1.5 text-sm"
+              className="flex-1 bg-[var(--bg-elevated)] border border-[var(--border)] rounded-md px-3 py-1.5 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--accent)] transition-colors"
               value={sumFile}
               onChange={(e) => setSumFile(e.target.value)}
             >
@@ -125,25 +139,27 @@ export default function FinancialVerify({ selectedFiles }: FinancialVerifyProps)
             <button
               onClick={() => void handleSumCheck()}
               disabled={!sumFile || sumLoading}
-              className="px-3 py-1.5 text-sm bg-blue-500 text-white rounded disabled:opacity-40"
+              className="bg-[var(--accent)] text-white text-xs px-3 py-1.5 rounded-md hover:bg-[var(--accent-hover)] disabled:opacity-40 transition-colors font-medium"
             >
               {sumLoading ? "Running…" : "Run Sum Check"}
             </button>
           </div>
           {sumLoading && (
-            <p className="text-sm text-gray-400 animate-pulse">Analyzing sums…</p>
+            <div className="flex items-center gap-1 mt-3">
+              <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+              <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+              <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+            </div>
           )}
           {sumError && (
-            <div className="bg-red-50 text-red-700 text-sm p-2 rounded border border-red-200 flex justify-between">
+            <div className="bg-[var(--danger-subtle)] text-[var(--danger)] text-sm p-2 rounded border border-[var(--danger)]/30 flex justify-between mt-2">
               <span>{sumError}</span>
-              <button className="underline text-xs ml-2" onClick={() => setSumError(null)}>
-                dismiss
-              </button>
+              <button className="underline text-xs ml-2" onClick={() => setSumError(null)}>dismiss</button>
             </div>
           )}
           {sumResult && !sumLoading && (
-            <div className="space-y-2">
-              <p className="text-sm font-medium">
+            <div className="space-y-2 mt-3">
+              <p className="text-sm font-medium text-[var(--text-primary)]">
                 Overall:{" "}
                 <span className={`font-bold ${overallStatusColor(sumResult.overall_status)}`}>
                   {sumResult.overall_status}
@@ -151,28 +167,28 @@ export default function FinancialVerify({ selectedFiles }: FinancialVerifyProps)
               </p>
               <div className="space-y-2 max-h-64 overflow-y-auto">
                 {sumResult.checks.map((check, i) => (
-                  <div key={i} className="border rounded p-2 text-xs space-y-1">
+                  <div key={i} className={`rounded-lg p-3 mb-2 border-l-2 ${checkRowBg(check.status)}`}>
                     <div className="flex items-start justify-between gap-2">
-                      <span className="font-medium text-gray-700">{check.description}</span>
-                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium shrink-0 ${statusBadge(check.status)}`}>
+                      <span className="text-xs font-medium text-[var(--text-primary)]">{check.description}</span>
+                      <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium shrink-0 ${statusBadge(check.status)}`}>
                         {check.status}
                       </span>
                     </div>
                     {check.items && check.items.length > 0 && (
-                      <ul className="text-gray-500 list-disc list-inside space-y-0.5">
+                      <ul className="text-[10px] text-[var(--text-muted)] list-disc list-inside space-y-0.5 mt-1">
                         {check.items.map((it, j) => (
                           <li key={j}>{it}</li>
                         ))}
                       </ul>
                     )}
                     {(check.expected_total || check.calculated_total) && (
-                      <p className="text-gray-500">
+                      <p className="text-[10px] text-[var(--text-muted)] mt-1">
                         Expected: <span className="font-medium">{check.expected_total}</span>{" "}
                         | Calculated: <span className="font-medium">{check.calculated_total}</span>
                       </p>
                     )}
                     {check.page_hint && (
-                      <p className="text-gray-400">{check.page_hint}</p>
+                      <p className="text-[10px] text-[var(--text-muted)] mt-0.5">{check.page_hint}</p>
                     )}
                   </div>
                 ))}
@@ -182,11 +198,12 @@ export default function FinancialVerify({ selectedFiles }: FinancialVerifyProps)
         </div>
 
         {/* Cross References */}
-        <div className="border rounded p-4 space-y-3">
-          <h3 className="font-medium text-gray-700">Cross References</h3>
+        <div className="bg-[var(--bg-card)] border border-[var(--border)] rounded-lg p-5">
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">Cross References</h3>
+          <p className="text-xs text-[var(--text-muted)] mt-0.5 mb-4">Check consistency of values across statements</p>
           <div className="flex gap-2">
             <select
-              className="flex-1 border rounded px-3 py-1.5 text-sm"
+              className="flex-1 bg-[var(--bg-elevated)] border border-[var(--border)] rounded-md px-3 py-1.5 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--accent)] transition-colors"
               value={sumFile}
               onChange={(e) => setSumFile(e.target.value)}
             >
@@ -200,25 +217,27 @@ export default function FinancialVerify({ selectedFiles }: FinancialVerifyProps)
             <button
               onClick={() => void handleCrossRef()}
               disabled={!sumFile || crossLoading}
-              className="px-3 py-1.5 text-sm bg-blue-500 text-white rounded disabled:opacity-40"
+              className="bg-[var(--accent)] text-white text-xs px-3 py-1.5 rounded-md hover:bg-[var(--accent-hover)] disabled:opacity-40 transition-colors font-medium"
             >
               {crossLoading ? "Running…" : "Run Cross-Reference"}
             </button>
           </div>
           {crossLoading && (
-            <p className="text-sm text-gray-400 animate-pulse">Checking cross-references…</p>
+            <div className="flex items-center gap-1 mt-3">
+              <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+              <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+              <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+            </div>
           )}
           {crossError && (
-            <div className="bg-red-50 text-red-700 text-sm p-2 rounded border border-red-200 flex justify-between">
+            <div className="bg-[var(--danger-subtle)] text-[var(--danger)] text-sm p-2 rounded border border-[var(--danger)]/30 flex justify-between mt-2">
               <span>{crossError}</span>
-              <button className="underline text-xs ml-2" onClick={() => setCrossError(null)}>
-                dismiss
-              </button>
+              <button className="underline text-xs ml-2" onClick={() => setCrossError(null)}>dismiss</button>
             </div>
           )}
           {crossResult && !crossLoading && (
-            <div className="space-y-2">
-              <p className="text-sm font-medium">
+            <div className="space-y-2 mt-3">
+              <p className="text-sm font-medium text-[var(--text-primary)]">
                 Overall:{" "}
                 <span className={`font-bold ${overallStatusColor(crossResult.overall_status)}`}>
                   {crossResult.overall_status}
@@ -226,21 +245,21 @@ export default function FinancialVerify({ selectedFiles }: FinancialVerifyProps)
               </p>
               <div className="space-y-2 max-h-64 overflow-y-auto">
                 {crossResult.checks.map((check, i) => (
-                  <div key={i} className="border rounded p-2 text-xs space-y-1">
+                  <div key={i} className={`rounded-lg p-3 mb-2 border-l-2 ${checkRowBg(check.status)}`}>
                     <div className="flex items-start justify-between gap-2">
-                      <span className="font-medium text-gray-700">{check.description}</span>
-                      <span className={`px-1.5 py-0.5 rounded text-xs font-medium shrink-0 ${statusBadge(check.status)}`}>
+                      <span className="text-xs font-medium text-[var(--text-primary)]">{check.description}</span>
+                      <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium shrink-0 ${statusBadge(check.status)}`}>
                         {check.status}
                       </span>
                     </div>
                     {check.value_a && (
-                      <p className="text-gray-500">A: {check.value_a}</p>
+                      <p className="text-[10px] text-[var(--text-muted)] mt-1">A: {check.value_a}</p>
                     )}
                     {check.value_b && (
-                      <p className="text-gray-500">B: {check.value_b}</p>
+                      <p className="text-[10px] text-[var(--text-muted)]">B: {check.value_b}</p>
                     )}
                     {check.note && (
-                      <p className="text-gray-400 italic">{check.note}</p>
+                      <p className="text-[10px] text-[var(--text-muted)] italic mt-0.5">{check.note}</p>
                     )}
                   </div>
                 ))}
@@ -251,13 +270,14 @@ export default function FinancialVerify({ selectedFiles }: FinancialVerifyProps)
       </div>
 
       {/* Prior Year Compare */}
-      <div className="border rounded p-4 space-y-3">
-        <h3 className="font-medium text-gray-700">Prior Year Comparison</h3>
+      <div className="bg-[var(--bg-card)] border border-[var(--border)] rounded-lg p-5">
+        <h3 className="text-sm font-semibold text-[var(--text-primary)]">Prior Year Comparison</h3>
+        <p className="text-xs text-[var(--text-muted)] mt-0.5 mb-4">Compare current and prior year financial figures</p>
         <div className="flex flex-wrap gap-2 items-end">
           <div className="flex flex-col gap-1">
-            <label className="text-xs text-gray-500">Current Year PDF</label>
+            <label className="text-xs text-[var(--text-muted)]">Current Year PDF</label>
             <select
-              className="border rounded px-3 py-1.5 text-sm"
+              className="bg-[var(--bg-elevated)] border border-[var(--border)] rounded-md px-3 py-1.5 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--accent)] transition-colors"
               value={currentFile}
               onChange={(e) => setCurrentFile(e.target.value)}
             >
@@ -270,9 +290,9 @@ export default function FinancialVerify({ selectedFiles }: FinancialVerifyProps)
             </select>
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-xs text-gray-500">Prior Year PDF</label>
+            <label className="text-xs text-[var(--text-muted)]">Prior Year PDF</label>
             <select
-              className="border rounded px-3 py-1.5 text-sm"
+              className="bg-[var(--bg-elevated)] border border-[var(--border)] rounded-md px-3 py-1.5 text-xs text-[var(--text-primary)] outline-none focus:border-[var(--accent)] transition-colors"
               value={priorFile}
               onChange={(e) => setPriorFile(e.target.value)}
             >
@@ -287,54 +307,56 @@ export default function FinancialVerify({ selectedFiles }: FinancialVerifyProps)
           <button
             onClick={() => void handlePriorYear()}
             disabled={!currentFile || !priorFile || priorLoading}
-            className="px-4 py-1.5 text-sm bg-blue-500 text-white rounded disabled:opacity-40 self-end"
+            className="bg-[var(--accent)] text-white text-xs px-4 py-1.5 rounded-md hover:bg-[var(--accent-hover)] disabled:opacity-40 transition-colors font-medium self-end"
           >
             {priorLoading ? "Comparing…" : "Compare"}
           </button>
         </div>
         {priorLoading && (
-          <p className="text-sm text-gray-400 animate-pulse">Comparing documents…</p>
+          <div className="flex items-center gap-1 mt-3">
+            <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+            <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+            <span className="w-1.5 h-1.5 bg-[var(--text-muted)] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+          </div>
         )}
         {priorError && (
-          <div className="bg-red-50 text-red-700 text-sm p-2 rounded border border-red-200 flex justify-between">
+          <div className="bg-[var(--danger-subtle)] text-[var(--danger)] text-sm p-2 rounded border border-[var(--danger)]/30 flex justify-between mt-2">
             <span>{priorError}</span>
-            <button className="underline text-xs ml-2" onClick={() => setPriorError(null)}>
-              dismiss
-            </button>
+            <button className="underline text-xs ml-2" onClick={() => setPriorError(null)}>dismiss</button>
           </div>
         )}
         {priorResult && !priorLoading && priorResult.comparisons.length > 0 && (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto mt-3">
             <table className="w-full text-xs border-collapse">
               <thead>
-                <tr className="bg-gray-50 text-gray-600">
-                  <th className="border px-3 py-2 text-left">Line Item</th>
-                  <th className="border px-3 py-2 text-right">Current</th>
-                  <th className="border px-3 py-2 text-right">Prior</th>
-                  <th className="border px-3 py-2 text-right">Change %</th>
-                  <th className="border px-3 py-2 text-center">Flag</th>
+                <tr>
+                  <th className="bg-[var(--bg-elevated)] text-[var(--text-muted)] text-[10px] uppercase tracking-widest px-3 py-2 border-b border-[var(--border)] text-left">Line Item</th>
+                  <th className="bg-[var(--bg-elevated)] text-[var(--text-muted)] text-[10px] uppercase tracking-widest px-3 py-2 border-b border-[var(--border)] text-right">Current</th>
+                  <th className="bg-[var(--bg-elevated)] text-[var(--text-muted)] text-[10px] uppercase tracking-widest px-3 py-2 border-b border-[var(--border)] text-right">Prior</th>
+                  <th className="bg-[var(--bg-elevated)] text-[var(--text-muted)] text-[10px] uppercase tracking-widest px-3 py-2 border-b border-[var(--border)] text-right">Change %</th>
+                  <th className="bg-[var(--bg-elevated)] text-[var(--text-muted)] text-[10px] uppercase tracking-widest px-3 py-2 border-b border-[var(--border)] text-center">Flag</th>
                 </tr>
               </thead>
               <tbody>
                 {priorResult.comparisons.map((row, i) => (
-                  <tr key={i} className="hover:bg-gray-50">
-                    <td className="border px-3 py-1.5 text-gray-800">{row.line_item}</td>
-                    <td className="border px-3 py-1.5 text-right text-gray-700">{row.current}</td>
-                    <td className="border px-3 py-1.5 text-right text-gray-700">{row.prior}</td>
-                    <td className={`border px-3 py-1.5 text-right font-medium ${
+                  <tr key={i}>
+                    <td className="text-xs text-[var(--text-secondary)] px-3 py-2 border-b border-[var(--border-subtle)]">{row.line_item}</td>
+                    <td className="text-xs text-[var(--text-secondary)] px-3 py-2 border-b border-[var(--border-subtle)] text-right">{row.current}</td>
+                    <td className="text-xs text-[var(--text-secondary)] px-3 py-2 border-b border-[var(--border-subtle)] text-right">{row.prior}</td>
+                    <td className={`text-xs px-3 py-2 border-b border-[var(--border-subtle)] text-right font-medium ${
                       row.change_pct === null
-                        ? "text-gray-400"
+                        ? "text-[var(--text-muted)]"
                         : row.change_pct < 0
-                        ? "text-red-600"
-                        : "text-green-600"
+                        ? "text-[var(--danger)]"
+                        : "text-[var(--success)]"
                     }`}>
                       {row.change_pct === null ? "—" : `${row.change_pct > 0 ? "+" : ""}${row.change_pct.toFixed(1)}%`}
                     </td>
-                    <td className="border px-3 py-1.5 text-center">
+                    <td className="text-xs px-3 py-2 border-b border-[var(--border-subtle)] text-center">
                       {row.flag ? (
-                        <span className="text-red-600 font-bold text-sm">⚠</span>
+                        <span className="text-[var(--danger)] font-bold">⚠</span>
                       ) : (
-                        <span className="text-green-600 font-bold text-sm">✓</span>
+                        <span className="text-[var(--success)] font-bold">✓</span>
                       )}
                     </td>
                   </tr>
